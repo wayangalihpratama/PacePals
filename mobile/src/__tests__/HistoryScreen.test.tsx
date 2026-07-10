@@ -19,15 +19,17 @@ describe('HistoryScreen Component', () => {
   ];
 
   it('renders empty list correctly', () => {
-    const { getByText } = render(<HistoryScreen activitiesList={[]} />);
+    const { getByText } = render(<HistoryScreen activitiesList={[]} token={null} setToken={jest.fn()} />);
     expect(getByText('No workouts recorded yet.')).toBeTruthy();
   });
 
   it('renders list items correctly', () => {
-    const { getByText } = render(<HistoryScreen activitiesList={mockActivities} />);
+    const { getByText } = render(
+      <HistoryScreen activitiesList={mockActivities} token={null} setToken={jest.fn()} />
+    );
     expect(getByText('RUN')).toBeTruthy();
-    expect(getByText('5.00 km')).toBeTruthy();
+    expect(getByText('5.00')).toBeTruthy();
     expect(getByText('25:00')).toBeTruthy();
-    expect(getByText('5:00 /km')).toBeTruthy();
+    expect(getByText('5:00')).toBeTruthy();
   });
 });

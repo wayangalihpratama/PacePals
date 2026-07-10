@@ -76,7 +76,7 @@ describe('ShareScreen Component', () => {
 
   it('calls ImagePicker when clicking Select Photo', async () => {
     const { getByText } = render(<ShareScreen activitiesList={mockActivities} />);
-    const selectBtn = getByText('📸 Select Photo');
+    const selectBtn = getByText('⊕ Select Photo');
 
     fireEvent.press(selectBtn);
 

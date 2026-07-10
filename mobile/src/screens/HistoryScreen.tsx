@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Activity } from '../types';
 import { loginUser, registerUser, syncActivities } from '../services/syncService';
+import { formatDistance, formatDuration, formatPace } from '../utils/formatters';
 
 interface HistoryScreenProps {
   activitiesList: Activity[];
@@ -74,21 +75,6 @@ export default function HistoryScreen({
     } finally {
       setSyncing(false);
     }
-  };
-
-  const formatDuration = (sec: number) => {
-    const mins = Math.floor(sec / 60);
-    const secs = sec % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const formatDistance = (m: number) => (m / 1000).toFixed(2);
-
-  const formatPace = (secPerKm: number) => {
-    if (isNaN(secPerKm) || secPerKm === Infinity || secPerKm === 0) return '0:00';
-    const mins = Math.floor(secPerKm / 60);
-    const secs = secPerKm % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const unsyncedCount = activitiesList.filter((a) => !a.isSynced).length;

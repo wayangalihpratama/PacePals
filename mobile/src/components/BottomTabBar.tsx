@@ -10,9 +10,9 @@ interface BottomTabBarProps {
 
 export default function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarProps) {
   const tabs: { type: TabType; label: string; icon: string }[] = [
-    { type: 'HOME', label: 'Tracker', icon: '🏃‍♂️' },
-    { type: 'HISTORY', label: 'History', icon: '📊' },
-    { type: 'SHARE', label: 'Canvas', icon: '🎨' },
+    { type: 'HOME', label: 'Tracker', icon: '⊕' }, // clean target-style tracker symbol
+    { type: 'HISTORY', label: 'History', icon: '▤' }, // list-style history symbol
+    { type: 'SHARE', label: 'Canvas', icon: '⧇' }, // canvas-style picture frame symbol
   ];
 
   return (
@@ -24,7 +24,7 @@ export default function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarPr
             key={tab.type}
             style={styles.tabButton}
             onPress={() => setActiveTab(tab.type)}
-            activeOpacity={0.7}
+            activeOpacity={0.8}
           >
             <Text style={[styles.icon, isActive && styles.iconActive]}>{tab.icon}</Text>
             <Text style={[styles.label, isActive && styles.labelActive]}>{tab.label}</Text>
@@ -39,17 +39,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#F0F2F5',
-    paddingVertical: 10,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    borderTopWidth: 1.5,
+    borderTopColor: '#F5F6F8',
+    paddingVertical: 12,
+    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
     justifyContent: 'space-around',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 8,
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.02,
+    shadowRadius: 16,
+    elevation: 10,
   },
   tabButton: {
     alignItems: 'center',
@@ -57,21 +57,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   icon: {
-    fontSize: 20,
-    opacity: 0.5,
+    fontSize: 22,
+    color: '#B0B7C3',
     marginBottom: 4,
+    fontWeight: '400',
   },
   iconActive: {
-    opacity: 1,
-    transform: [{ scale: 1.1 }],
+    color: '#1A1C1E',
+    fontWeight: '700',
   },
   label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#8A8F98',
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#B0B7C3',
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
   labelActive: {
-    color: '#5CD2A1', // Premium pastel green active color
+    color: '#1A1C1E',
     fontWeight: '800',
   },
 });

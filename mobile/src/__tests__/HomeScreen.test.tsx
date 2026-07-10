@@ -37,13 +37,13 @@ describe('HomeScreen Component', () => {
   it('renders correctly in ready status', () => {
     const { getByText } = render(<HomeScreen {...mockProps} />);
     expect(getByText('Run')).toBeTruthy();
-    expect(getByText('Cycling')).toBeTruthy();
+    expect(getByText('Bike')).toBeTruthy();
     expect(getByText('START')).toBeTruthy();
   });
 
   it('toggles activity type when ready', () => {
     const { getByText } = render(<HomeScreen {...mockProps} />);
-    const cyclingBtn = getByText('Cycling');
+    const cyclingBtn = getByText('Bike');
     fireEvent.press(cyclingBtn);
     expect(mockProps.setActivityType).toHaveBeenCalledWith('CYCLING');
   });

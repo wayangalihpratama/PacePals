@@ -30,7 +30,7 @@ This project is set up as a monorepo:
 
 ## 🛠️ Tech Stack
 
-* **Mobile App**: React Native (Expo SDK 57), TypeScript, Expo SQLite (local storage), `@shopify/react-native-skia` (canvas & video rendering).
+* **Mobile App**: React Native (Expo SDK 54), TypeScript, Expo SQLite (local storage), `@shopify/react-native-skia` (canvas & video rendering).
 * **Backend API**: Node.js (Express), TypeScript, Prisma ORM.
 * **Database**: PostgreSQL (Cloud/Sync) and SQLite (Local).
 * **API Gateway**: Nginx acting as a reverse proxy.
@@ -64,17 +64,22 @@ docker compose up -d --build
 
 ### 3. Running the Mobile Application
 
-Navigate to the `mobile` directory, install dependencies, and start the Expo project:
+1. **Configure API URL**: Create a `mobile/.env` file with your machine's local IP address so physical devices or emulators can reach the backend server:
+   ```env
+   EXPO_PUBLIC_API_URL=http://<YOUR_LOCAL_IP>:3000/api/v1
+   ```
+   *(Note: Using `localhost` will not resolve correctly on physical phones or simulators)*
 
-```bash
-cd mobile
-npm install
-npm run ios     # to start on iOS Simulator
-# OR
-npm run android # to start on Android Emulator
-# OR
-npx expo start  # to open Metro Bundler QR code for Expo Go on physical phones
-```
+2. Start the Expo project:
+   ```bash
+   cd mobile
+   npm install
+   npm run ios     # to start on iOS Simulator
+   # OR
+   npm run android # to start on Android Emulator
+   # OR
+   npx expo start --clear  # to run metro bundler QR code for Expo Go
+   ```
 
 ---
 

@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Activity } from '../types';
 import { AnimatedTrace } from '../components';
+import { formatDistance, formatPace } from '../utils/formatters';
 
 interface ShareScreenProps {
   activitiesList: Activity[];
@@ -16,17 +17,6 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   const [backgroundImageUri, setBackgroundImageUri] = useState<string | null>(null);
 
   const viewShotRef = useRef<ViewShot>(null);
-
-  const formatDistance = (m: number) => {
-    return (m / 1000).toFixed(2);
-  };
-
-  const formatPace = (secPerKm: number) => {
-    if (isNaN(secPerKm) || secPerKm === Infinity || secPerKm === 0) return '0:00';
-    const mins = Math.floor(secPerKm / 60);
-    const secs = secPerKm % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const handleSelectPhoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -89,11 +79,12 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                     key={activity.id}
                     style={[styles.selectorItem, isSelected && styles.selectorItemActive]}
                     onPress={() => setSelectedActivity(activity)}
+                    activeOpacity={0.85}
                   >
                     <Text style={[styles.selectorType, isSelected && styles.selectorTextActive]}>
                       {activity.type}
                     </Text>
-                    <Text style={[styles.selectorDetails, isSelected && styles.selectorTextActive]}>
+                    <Text style={[styles.selectorDetails, isSelected && styles.selectorDetailsActive]}>
                       {formatDistance(activity.distance)} km
                     </Text>
                   </TouchableOpacity>
@@ -114,14 +105,14 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             <Image source={{ uri: backgroundImageUri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
           ) : (
             <View style={[StyleSheet.absoluteFillObject, styles.canvasBackgroundFallback]}>
-              <Text style={styles.bgIcon}>🌲🏃‍♀️✨</Text>
+              <Text style={styles.bgIcon}>⧇</Text>
               <Text style={styles.bgText}>[ Tap Select Photo to add background ]</Text>
             </View>
           )}
 
-          {/* Floating Translucent Card (Glassmorphism Overlay) */}
+          {/* Floating Glass Overlay Layer (Subtle, compact transparency container) */}
           {selectedActivity && (
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, backgroundImageUri ? styles.glassCardOverImage : styles.glassCardFallback]}>
               {/* GPS Vector Line Rendering via Skia */}
               <View style={styles.gpsLineContainer}>
                 <AnimatedTrace route={selectedActivity.route} width={180} height={100} />
@@ -129,20 +120,24 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
 
               {/* Metrics */}
               <View style={styles.metricsContainer}>
-                <View>
-                  <Text style={styles.metricVal}>{formatDistance(selectedActivity.distance)} km</Text>
-                  <Text style={styles.metricLabel}>Distance</Text>
+                <View style={styles.metricItem}>
+                  <Text style={[styles.metricVal, backgroundImageUri ? styles.textWhite : styles.textDark]}>
+                    {formatDistance(selectedActivity.distance)}
+                  </Text>
+                  <Text style={[styles.metricLabel, backgroundImageUri ? styles.textLightWhite : styles.textLightDark]}>km</Text>
                 </View>
-                <View style={styles.divider} />
-                <View>
-                  <Text style={styles.metricVal}>{formatPace(selectedActivity.avgPace)} /km</Text>
-                  <Text style={styles.metricLabel}>Pace</Text>
+                <View style={[styles.divider, backgroundImageUri ? styles.dividerWhite : styles.dividerDark]} />
+                <View style={styles.metricItem}>
+                  <Text style={[styles.metricVal, backgroundImageUri ? styles.textWhite : styles.textDark]}>
+                    {formatPace(selectedActivity.avgPace)}
+                  </Text>
+                  <Text style={[styles.metricLabel, backgroundImageUri ? styles.textLightWhite : styles.textLightDark]}>/km pace</Text>
                 </View>
               </View>
 
               {/* Watermark Branding */}
-              <View style={styles.brandWatermark}>
-                <Text style={styles.watermarkText}>👟 PacePals</Text>
+              <View style={[styles.brandWatermark, backgroundImageUri ? styles.brandWatermarkWhite : styles.brandWatermarkDark]}>
+                <Text style={[styles.watermarkText, backgroundImageUri ? styles.textWhite : styles.textDark]}>👟 PacePals</Text>
               </View>
             </View>
           )}
@@ -150,10 +145,10 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
 
         {/* Share Actions */}
         <View style={styles.actionsContainer}>
-          <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto}>
-            <Text style={styles.secondaryBtnText}>📸 Select Photo</Text>
+          <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto} activeOpacity={0.85}>
+            <Text style={styles.secondaryBtnText}>⊕ Select Photo</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleShare}>
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleShare} activeOpacity={0.85}>
             <Text style={styles.primaryBtnText}>Export Canvas</Text>
           </TouchableOpacity>
         </View>
@@ -168,9 +163,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAF9F6',
   },
   header: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 8,
+    paddingBottom: 12,
   },
   headerTitle: {
     fontSize: 28,
@@ -188,19 +183,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 32,
   },
   selectorContainer: {
     marginBottom: 20,
   },
   label: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#8A8F98',
+    color: '#B0B7C3',
     textTransform: 'uppercase',
     marginBottom: 10,
+    letterSpacing: 0.5,
   },
   horizontalScroll: {
     flexDirection: 'row',
@@ -209,33 +205,45 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#F0F2F5',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
     marginRight: 8,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
   },
   selectorItemActive: {
-    backgroundColor: '#5CD2A1',
-    borderColor: '#5CD2A1',
+    backgroundColor: '#1A1C1E',
+    borderColor: '#1A1C1E',
   },
   selectorType: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#60656E',
+    textTransform: 'uppercase',
   },
   selectorDetails: {
     fontSize: 12,
-    color: '#8A8F98',
+    color: '#B0B7C3',
+    fontWeight: '600',
     marginTop: 2,
   },
   selectorTextActive: {
     color: '#FFFFFF',
   },
+  selectorDetailsActive: {
+    color: '#8A8F98',
+  },
   emptySelector: {
-    padding: 16,
-    backgroundColor: '#F0F2F5',
-    borderRadius: 14,
+    padding: 24,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#F0F2F5',
     marginBottom: 20,
   },
   emptyText: {
@@ -245,38 +253,87 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   previewCanvas: {
-    height: 380,
-    borderRadius: 24,
+    height: 400,
+    borderRadius: 28,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
-    borderColor: '#DFE3E6',
+    borderColor: '#F0F2F5',
     marginBottom: 24,
+    backgroundColor: '#FAF9F6',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 3,
   },
   canvasBackgroundFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C5D3E8',
+    backgroundColor: '#F5F6F8',
   },
   bgIcon: {
-    fontSize: 40,
+    fontSize: 36,
     marginBottom: 12,
   },
   bgText: {
     fontSize: 13,
-    color: '#60656E',
-    fontWeight: '700',
+    color: '#B0B7C3',
+    fontWeight: '600',
   },
-  glassCard: {
+  overlayContainer: {
     position: 'absolute',
     bottom: 24,
     left: 24,
     right: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 24,
+    padding: 18,
+  },
+  glassCard: {
+    position: 'absolute',
+    bottom: 24,
+    left: 32,
+    right: 32,
     borderRadius: 20,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+  },
+  glassCardFallback: {
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  glassCardOverImage: {
+    backgroundColor: 'rgba(0, 0, 0, 0.28)', // Very thin black backing to keep the photo dominant
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  textDark: {
+    color: '#1A1C1E',
+  },
+  textLightWhite: {
+    color: 'rgba(255, 255, 255, 0.7)',
+  },
+  textLightDark: {
+    color: '#8A8F98',
+  },
+  dividerDark: {
+    backgroundColor: '#F0F2F5',
+  },
+  brandWatermarkDark: {
+    borderTopColor: '#F0F2F5',
+  },
+  textWhite: {
+    color: '#FFFFFF',
+  },
+  dividerWhite: {
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  brandWatermarkWhite: {
+    borderTopColor: 'rgba(255, 255, 255, 0.25)',
   },
   gpsLineContainer: {
     height: 100,
@@ -286,37 +343,42 @@ const styles = StyleSheet.create({
   },
   metricsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
+  },
+  metricItem: {
+    flex: 1,
+    alignItems: 'center',
   },
   metricVal: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
     color: '#1A1C1E',
-    textAlign: 'center',
+    letterSpacing: -0.3,
   },
   metricLabel: {
     fontSize: 11,
-    color: '#60656E',
+    color: '#B0B7C3',
     fontWeight: '600',
-    textAlign: 'center',
-    textTransform: 'uppercase',
+    textTransform: 'lowercase',
     marginTop: 2,
   },
   divider: {
     width: 1,
-    height: 24,
-    backgroundColor: '#DFE3E6',
+    height: 28,
+    backgroundColor: '#F0F2F5',
   },
   brandWatermark: {
     alignItems: 'center',
-    marginTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#F5F6F8',
+    paddingTop: 10,
   },
   watermarkText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#8A8F98',
+    color: '#1A1C1E',
+    letterSpacing: 0.4,
   },
   actionsContainer: {
     flexDirection: 'row',
@@ -326,7 +388,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#DFE3E6',
+    borderColor: '#E5E7EB',
     borderRadius: 16,
     paddingVertical: 16,
     alignItems: 'center',
@@ -339,14 +401,14 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     flex: 1.3,
-    backgroundColor: '#5CD2A1',
+    backgroundColor: '#1A1C1E',
     borderRadius: 16,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#5CD2A1',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
   },

@@ -1,6 +1,6 @@
 # Feature Spec: JWT Authentication & Cloud Sync (003)
 
-[STATUS: DRAFT] | Owner: Winston (Architect) | Scope: Milestone 3 (T-010)
+[STATUS: IMPLEMENTED] | Owner: Winston (Architect) | Scope: Milestone 3 (T-010)
 
 This specification outlines the technical design for introducing JWT authentication and bulk activity data synchronization between the SQLite database on the mobile client and the PostgreSQL database via Nginx reverse proxy.
 
@@ -71,20 +71,24 @@ model User {
   passwordHash String
   createdAt    DateTime   @default(now())
   activities   Activity[]
+
+  @@map("users")
 }
 
 model Activity {
-  id        String   @id
+  id        String    @id
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String   // RUN or CYCLING
-  distance  Float    // in meters
-  duration  Int      // in seconds
-  avgPace   Int      // in seconds/km
-  calories  Int
-  startedAt DateTime
-  routeData Json     // JSON array of coordinate points
-  syncedAt  DateTime @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  distance  Float?
+  duration  Int?
+  avgPace   Int?
+  calories  Int?
+  startedAt DateTime?
+  routeData Json?
+  syncedAt  DateTime  @default(now())
+
+  @@map("activities")
 }
 ```
 
@@ -102,7 +106,8 @@ model Activity {
   ```json
   {
     "success": true,
-    "message": "User registered successfully"
+    "message": "User registered successfully",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
   ```
 

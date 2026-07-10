@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Platform } from 'react-native';
 import MapView, { Polyline } from 'react-native-maps';
 import { ActivityType, GPSPoint } from '../types';
+import { formatDistance, formatDuration, formatPace } from '../utils/formatters';
 
 interface HomeScreenProps {
   isTracking: boolean;
@@ -22,23 +23,6 @@ export default function HomeScreen({
   routePoints,
   onStartStop,
 }: HomeScreenProps) {
-
-  const formatDuration = (sec: number) => {
-    const mins = Math.floor(sec / 60);
-    const secs = sec % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const formatDistance = (m: number) => {
-    return (m / 1000).toFixed(2);
-  };
-
-  const formatPace = (secPerKm: number) => {
-    if (isNaN(secPerKm) || secPerKm === Infinity || secPerKm === 0) return '0:00';
-    const mins = Math.floor(secPerKm / 60);
-    const secs = secPerKm % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const calculatedPace = Math.round(duration > 0 ? (duration / (distance / 1000)) : 0);
 
@@ -70,11 +54,19 @@ export default function HomeScreen({
         {routePoints.length > 1 && (
           <Polyline
             coordinates={routePoints}
-            strokeColor="#5CD2A1"
-            strokeWidth={5}
+            strokeColor="#1A1C1E"
+            strokeWidth={6}
           />
         )}
       </MapView>
+
+      {/* Floating active tracking status pill */}
+      {isTracking && (
+        <View style={styles.floatingStatus}>
+          <View style={styles.recordingIndicator} />
+          <Text style={styles.floatingStatusText}>RECORDING WORKOUT</Text>
+        </View>
+      )}
 
       {/* Compact Bottom Sheet Panel (Flush with screen bottom edges) */}
       <View style={styles.bottomSheet}>
@@ -92,7 +84,7 @@ export default function HomeScreen({
                 style={[styles.toggleBtn, activityType === 'CYCLING' && styles.toggleBtnActive]}
                 onPress={() => setActivityType('CYCLING')}
               >
-                <Text style={[styles.toggleText, activityType === 'CYCLING' && styles.toggleTextActive]}>Cycling</Text>
+                <Text style={[styles.toggleText, activityType === 'CYCLING' && styles.toggleTextActive]}>Bike</Text>
               </TouchableOpacity>
             </View>
 
@@ -100,7 +92,7 @@ export default function HomeScreen({
             <TouchableOpacity
               style={[styles.actionButtonCompact, styles.startBtn]}
               onPress={onStartStop}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               <Text style={styles.actionBtnTextCompact}>START</Text>
             </TouchableOpacity>
@@ -110,25 +102,25 @@ export default function HomeScreen({
             {/* Stats Display */}
             <View style={styles.statsContainerCompact}>
               <View style={styles.statBoxCompact}>
-                <Text style={styles.statLabelCompact}>Distance</Text>
-                <Text style={styles.statValueCompact}>
-                  {formatDistance(distance)} <Text style={styles.statUnitCompact}>km</Text>
-                </Text>
+                <Text style={styles.statValueCompact}>{formatDistance(distance)}</Text>
+                <Text style={styles.statLabelCompact}>km</Text>
               </View>
+              <View style={styles.statDivider} />
               <View style={styles.statBoxCompact}>
-                <Text style={styles.statLabelCompact}>Duration</Text>
                 <Text style={styles.statValueCompact}>{formatDuration(duration)}</Text>
+                <Text style={styles.statLabelCompact}>duration</Text>
               </View>
+              <View style={styles.statDivider} />
               <View style={styles.statBoxCompact}>
-                <Text style={styles.statLabelCompact}>Avg Pace</Text>
                 <Text style={styles.statValueCompact}>{formatPace(calculatedPace)}</Text>
+                <Text style={styles.statLabelCompact}>/km pace</Text>
               </View>
             </View>
 
             {/* Route Status Info */}
             <View style={styles.routeStatus}>
               <Text style={styles.routeStatusText}>
-                📍 Route points: {routePoints.length}
+                📍 {routePoints.length} route coordinates collected
               </Text>
             </View>
 
@@ -136,7 +128,7 @@ export default function HomeScreen({
             <TouchableOpacity
               style={[styles.actionButtonCompact, styles.stopBtn]}
               onPress={onStartStop}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               <Text style={styles.actionBtnTextCompact}>STOP WORKOUT</Text>
             </TouchableOpacity>
@@ -152,22 +144,51 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
   },
+  floatingStatus: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 60 : 36,
+    alignSelf: 'center',
+    backgroundColor: '#1A1C1E',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  recordingIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF6B6B',
+  },
+  floatingStatusText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 11,
+    letterSpacing: 0.8,
+  },
   bottomSheet: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     paddingHorizontal: 24,
-    paddingTop: 20,
-    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+    paddingTop: 24,
+    paddingBottom: Platform.OS === 'ios' ? 44 : 28,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 10,
     borderWidth: 1,
     borderColor: '#F0F2F5',
   },
@@ -179,7 +200,7 @@ const styles = StyleSheet.create({
   toggleContainerCompact: {
     flex: 1.2,
     flexDirection: 'row',
-    backgroundColor: '#F0F2F5',
+    backgroundColor: '#F5F6F8',
     borderRadius: 16,
     padding: 4,
   },
@@ -198,22 +219,22 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   toggleText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#60656E',
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#B0B7C3',
   },
   toggleTextActive: {
     color: '#1A1C1E',
   },
   actionButtonCompact: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 15,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   startBtn: {
-    backgroundColor: '#5CD2A1',
+    backgroundColor: '#1A1C1E',
   },
   stopBtn: {
     backgroundColor: '#FF6B6B',
@@ -229,40 +250,41 @@ const styles = StyleSheet.create({
   },
   statsContainerCompact: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
+    alignItems: 'center',
+    marginBottom: 20,
   },
   statBoxCompact: {
     alignItems: 'center',
     flex: 1,
   },
+  statDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: '#F0F2F5',
+  },
   statLabelCompact: {
     fontSize: 11,
-    color: '#8A8F98',
-    fontWeight: '700',
-    marginBottom: 4,
-    textTransform: 'uppercase',
+    color: '#B0B7C3',
+    fontWeight: '600',
+    textTransform: 'lowercase',
+    marginTop: 2,
   },
   statValueCompact: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: '#1A1C1E',
-  },
-  statUnitCompact: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#8A8F98',
+    letterSpacing: -0.3,
   },
   routeStatus: {
-    backgroundColor: '#E6F9F0',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    marginBottom: 16,
+    backgroundColor: '#F3F4F6',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    marginBottom: 20,
     alignSelf: 'center',
   },
   routeStatusText: {
-    color: '#28A745',
+    color: '#60656E',
     fontWeight: '600',
     fontSize: 12,
   },
