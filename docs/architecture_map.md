@@ -80,9 +80,10 @@ erDiagram
 
 ---
 
-## 5. Granular LLD Registry
+## 5. Granular LLD & UI/UX Registry
 
 - [Project LLD](lld/project_lld.md) — Covers all requirements (FR-001 through FR-006).
+- [UI/UX Specification](ui_design.md) — Screen-by-screen application flow design.
 
 ---
 
