@@ -7,10 +7,10 @@ export type AuthRequest = Request & { userId?: string };
 export interface SyncActivity {
   id: string;
   type: string;
-  distance: number;
-  duration: number;
-  avgPace: number;
-  calories: number;
-  startedAt: string;
-  route: object[];
+  distance: number | null;
+  duration: number | null;
+  avgPace: number | null;
+  calories: number | null;
+  startedAt: string | null;
+  route: object[] | null;
 }

@@ -35,14 +35,14 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response) => {
           update: {},
           create: {
             id: act.id,
-            userId: req.userId!,
             type: act.type,
             distance: act.distance,
             duration: act.duration,
             avgPace: act.avgPace,
             calories: act.calories,
-            startedAt: new Date(act.startedAt),
-            routeData: act.route,
+            startedAt: act.startedAt ? new Date(act.startedAt) : null,
+            routeData: act.route || undefined,
+            user: { connect: { id: req.userId! } },
           },
         });
         syncedIds.push(act.id);
