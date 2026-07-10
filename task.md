@@ -4,9 +4,9 @@ Track implementation progress for the PacePals local-first application.
 
 ## Milestone 1: Mobile App Core Tracker & Local Database
 - `[x]` **T-001**: Setup Expo React Native project under `/mobile` directory with TypeScript, ESLint, and basic styling (Pastel/Monochrome theme).
-- `[ ]` **T-002**: Integrate location services (`expo-location`) for GPS coordinate tracking and create a background task runner for tracking when screen is locked.
-- `[ ]` **T-003**: Setup local SQLite database schema (Expo SQLite) and repository layer for offline activities.
-- `[ ]` **T-004**: Create the main home screen (Start/Stop tracking UI) and activity details summary page.
+- `[x]` **T-002**: Integrate location services (`expo-location`) for GPS coordinate tracking and create a background task runner for tracking when screen is locked.
+- `[x]` **T-003**: Setup local SQLite database schema (Expo SQLite) and repository layer for offline activities.
+- `[x]` **T-004**: Create the main home screen (Start/Stop tracking UI) and activity details summary page.
 
 ## Milestone 2: Dynamic Map Caching & Export Canvas
 - `[ ]` **T-005**: Integrate Mapbox GL / Google Maps with offline tile region caching for maps functionality.

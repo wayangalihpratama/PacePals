@@ -84,6 +84,7 @@ erDiagram
 
 - [Project LLD](lld/project_lld.md) — Covers all requirements (FR-001 through FR-006).
 - [UI/UX Specification](ui_design.md) — Screen-by-screen application flow design.
+- [Offline GPS Tracking Spec](features/001_gps_tracking_and_local_db_spec.md) — Covers T-002, T-003, and T-004.
 
 ---
 
