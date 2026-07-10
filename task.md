@@ -24,4 +24,10 @@ Track implementation progress for the PacePals local-first application.
 ## Milestone 3: Dockerized Backend & Cloud Sync
 - `[x]` **T-008**: Setup Node.js API server under `/backend` directory using Fastify/Express, TypeScript, PostgreSQL database configuration, and Prisma ORM.
 - `[x]` **T-009**: Configure Nginx reverse proxy routing and orchestrate all backend services using a root `docker-compose.yml` file.
-- `[ ]` **T-010**: Implement JWT Authentication API endpoints and bulk activity synchronization API on the backend and mobile client sync handler.
+- `[x]` **T-010**: Implement JWT Authentication API endpoints and bulk activity synchronization API on the backend and mobile client sync handler.
+  - [x] Initialize Prisma ORM on backend and create PostgreSQL database migration.
+  - [x] Implement registration and login API endpoints with password bcrypt hashing and JWT.
+  - [x] Implement JWT check middleware and `/api/v1/sync` bulk activity insertion endpoint.
+  - [x] Update mobile SQLite table creation to include `is_synced` field.
+  - [x] Implement mobile service handler to post unsynced activities to cloud sync endpoint.
+  - [x] Add Sync Trigger UI (Button & Status indicator) inside HistoryScreen.

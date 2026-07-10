@@ -86,6 +86,7 @@ erDiagram
 - [UI/UX Specification](ui_design.md) — Screen-by-screen application flow design.
 - [Offline GPS Tracking Spec](features/001_gps_tracking_and_local_db_spec.md) — Covers T-002, T-003, and T-004.
 - [Map Caching & Story Canvas Spec](features/002_map_caching_and_story_canvas_spec.md) — Covers T-005, T-006, and T-007.
+- [JWT Auth & Cloud Sync Spec](features/003_auth_and_sync_spec.md) — Covers T-010.
 
 ---
 

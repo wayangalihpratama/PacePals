@@ -1,27 +1,10 @@
-import express, { Request, Response } from "express";
+import { createApp } from "./app";
+import { config } from "./config";
 
-const app = express();
-const port = process.env.PORT || 3001;
+// Bootstrap: create the app and start listening.
+// Kept separate from app.ts so unit tests can import the app without side-effects.
+const app = createApp();
 
-app.use(express.json());
-
-// API Root Info
-app.get("/", (req: Request, res: Response) => {
-  res.json({
-    message: "Welcome to PacePals API Gateway",
-    version: "1.0.0",
-  });
-});
-
-// Health check endpoint
-app.get("/api/v1/health", (req: Request, res: Response) => {
-  res.json({
-    status: "ok",
-    service: "pacepals-backend",
-    timestamp: new Date().toISOString(),
-  });
-});
-
-app.listen(port, () => {
-  console.log(`Server is running internally on port ${port}`);
+app.listen(config.port, () => {
+  console.log(`PacePals API running on port ${config.port}`);
 });

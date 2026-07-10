@@ -1,11 +1,62 @@
-import { StyleSheet, Text, View, ScrollView, SafeAreaView } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, ScrollView, SafeAreaView, TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { Activity } from '../types';
+import { loginUser, registerUser, syncActivities } from '../services/syncService';
 
 interface HistoryScreenProps {
   activitiesList: Activity[];
+  onSyncComplete?: () => void;
 }
 
-export default function HistoryScreen({ activitiesList }: HistoryScreenProps) {
+export default function HistoryScreen({ activitiesList, onSyncComplete }: HistoryScreenProps) {
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSyncCount, setLastSyncCount] = useState<number | null>(null);
+
+  const handleAuth = async () => {
+    if (!email || !password) return;
+    try {
+      let tok: string;
+      if (authMode === 'register') {
+        await registerUser(email, password);
+        tok = await loginUser(email, password);
+      } else {
+        tok = await loginUser(email, password);
+      }
+      setToken(tok);
+      setShowAuthModal(false);
+      handleSync(tok);
+    } catch (e: any) {
+      Alert.alert('Authentication Error', e.message);
+    }
+  };
+
+  const handleSync = async (authToken?: string) => {
+    const tok = authToken ?? token;
+    if (!tok) {
+      setShowAuthModal(true);
+      return;
+    }
+    setSyncing(true);
+    try {
+      const result = await syncActivities(tok);
+      setLastSyncCount(result.syncedCount);
+      if (result.success) {
+        onSyncComplete?.();
+      } else {
+        Alert.alert('Sync Error', result.error || 'Unknown error');
+      }
+    } catch (e: any) {
+      Alert.alert('Sync Error', e.message);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const secs = sec % 60;
@@ -27,9 +78,66 @@ export default function HistoryScreen({ activitiesList }: HistoryScreenProps) {
     <SafeAreaView style={styles.screenWrapper}>
       {/* Page Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>PacePals</Text>
-        <Text style={styles.headerSubtitle}>Workout History</Text>
+        <View>
+          <Text style={styles.headerTitle}>PacePals</Text>
+          <Text style={styles.headerSubtitle}>Workout History</Text>
+        </View>
+        <TouchableOpacity
+          style={[styles.syncBtn, syncing && styles.syncBtnDisabled]}
+          onPress={() => handleSync()}
+          disabled={syncing}
+          accessibilityLabel="Sync workouts to cloud"
+        >
+          {syncing ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <Text style={styles.syncBtnText}>☁ Sync</Text>
+          )}
+        </TouchableOpacity>
       </View>
+
+      {lastSyncCount !== null && (
+        <Text style={styles.syncStatus}>
+          {lastSyncCount === 0 ? '✓ All activities synced' : `✓ ${lastSyncCount} activit${lastSyncCount === 1 ? 'y' : 'ies'} synced`}
+        </Text>
+      )}
+
+      {/* Auth Modal */}
+      <Modal visible={showAuthModal} animationType="slide" transparent presentationStyle="overFullScreen">
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>{authMode === 'login' ? 'Sign In' : 'Create Account'}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              placeholderTextColor="#9CA3AF"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              placeholderTextColor="#9CA3AF"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+            />
+            <TouchableOpacity style={styles.modalPrimaryBtn} onPress={handleAuth}>
+              <Text style={styles.modalPrimaryBtnText}>{authMode === 'login' ? 'Sign In & Sync' : 'Register & Sync'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}>
+              <Text style={styles.modalToggleText}>
+                {authMode === 'login' ? 'No account? Register' : 'Have an account? Sign In'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setShowAuthModal(false)}>
+              <Text style={styles.modalCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {activitiesList.length === 0 ? (
@@ -69,6 +177,11 @@ export default function HistoryScreen({ activitiesList }: HistoryScreenProps) {
 
               {activity.route && activity.route.length > 0 && (
                 <Text style={styles.gpsBadge}>📍 GPS Route Trace Saved</Text>
+              )}
+              {activity.isSynced ? (
+                <Text style={styles.syncedBadge}>☁ Synced</Text>
+              ) : (
+                <Text style={styles.unsyncedBadge}>⟳ Not synced</Text>
               )}
             </View>
           ))
@@ -184,5 +297,93 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#8A8F98',
     fontWeight: '600',
+  },
+  syncedBadge: {
+    fontSize: 11,
+    color: '#5CD2A1',
+    fontWeight: '700',
+    marginTop: 4,
+  },
+  unsyncedBadge: {
+    fontSize: 11,
+    color: '#F59E0B',
+    fontWeight: '700',
+    marginTop: 4,
+  },
+  syncBtn: {
+    backgroundColor: '#5CD2A1',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  syncBtnDisabled: {
+    opacity: 0.6,
+  },
+  syncBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  syncStatus: {
+    fontSize: 12,
+    color: '#5CD2A1',
+    fontWeight: '600',
+    paddingHorizontal: 24,
+    marginBottom: 6,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 28,
+    paddingBottom: 40,
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1A1C1E',
+    marginBottom: 20,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: '#1A1C1E',
+    marginBottom: 12,
+  },
+  modalPrimaryBtn: {
+    backgroundColor: '#5CD2A1',
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom: 12,
+  },
+  modalPrimaryBtnText: {
+    color: '#fff',
+    fontWeight: '800',
+    fontSize: 16,
+  },
+  modalToggleText: {
+    textAlign: 'center',
+    color: '#5CD2A1',
+    fontWeight: '600',
+    fontSize: 14,
+    marginBottom: 12,
+  },
+  modalCancelText: {
+    textAlign: 'center',
+    color: '#9CA3AF',
+    fontSize: 13,
   },
 });
