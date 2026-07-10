@@ -1,2 +1,65 @@
+# Local Configs
 .agent/
 agent_docs/
+task.md
+spike_notes.md
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# OS/System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs and editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment Files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Docker/Databases
+pgdata/
+postgres_data/
+
+# Backend Build output
+backend/dist/
+backend/node_modules/
+
+# Mobile/Expo build and caching
+mobile/.expo/
+mobile/web-build/
+mobile/node_modules/
+mobile/dist/
+mobile/npm-debug.log*
+
+# Native mobile build files (if prebuild is executed in future)
+mobile/ios/
+mobile/android/
+mobile/out/
+mobile/build/
