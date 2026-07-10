@@ -28,6 +28,7 @@ export default function App() {
   const [distance, setDistance] = useState(0); // in meters
   const [duration, setDuration] = useState(0); // in seconds
   const [activitiesList, setActivitiesList] = useState<Activity[]>([]);
+  const [token, setToken] = useState<string | null>(null);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lastPointRef = useRef<GPSPoint | null>(null);
@@ -204,7 +205,14 @@ export default function App() {
           />
         );
       case 'HISTORY':
-        return <HistoryScreen activitiesList={activitiesList} />;
+        return (
+          <HistoryScreen
+            activitiesList={activitiesList}
+            onSyncComplete={loadActivities}
+            token={token}
+            setToken={setToken}
+          />
+        );
       case 'SHARE':
         return <ShareScreen activitiesList={activitiesList} />;
       default:

@@ -8,6 +8,7 @@ export interface SyncResult {
   success: boolean;
   syncedCount: number;
   error?: string;
+  status?: number;
 }
 
 /**
@@ -96,6 +97,7 @@ export async function syncActivities(token: string): Promise<SyncResult> {
       success: false,
       syncedCount: 0,
       error: data.error?.message || "Sync failed",
+      status: response.status,
     };
   }
 

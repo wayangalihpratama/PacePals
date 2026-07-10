@@ -35,11 +35,15 @@ router.post("/register", async (req: Request, res: Response) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    await prisma.user.create({ data: { email, passwordHash } });
+    const user = await prisma.user.create({ data: { email, passwordHash } });
+
+    const token = jwt.sign({ userId: user.id }, config.jwtSecret, {
+      expiresIn: "30d",
+    });
 
     res
       .status(201)
-      .json({ success: true, message: "User registered successfully" });
+      .json({ success: true, message: "User registered successfully", token });
   } catch (err) {
     console.error("Register error:", err);
     res.status(500).json({

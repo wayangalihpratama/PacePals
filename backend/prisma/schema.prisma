@@ -16,12 +16,14 @@ model User {
   passwordHash String
   createdAt    DateTime   @default(now())
   activities   Activity[]
+
+  @@map("users")
 }
 
 model Activity {
-  id        String   @id
+  id        String    @id
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      String
   distance  Float?
   duration  Int?
@@ -29,5 +31,7 @@ model Activity {
   calories  Int?
   startedAt DateTime?
   routeData Json?
-  syncedAt  DateTime @default(now())
+  syncedAt  DateTime  @default(now())
+
+  @@map("activities")
 }

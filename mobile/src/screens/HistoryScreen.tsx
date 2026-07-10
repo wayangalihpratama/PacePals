@@ -9,14 +9,20 @@ import { loginUser, registerUser, syncActivities } from '../services/syncService
 interface HistoryScreenProps {
   activitiesList: Activity[];
   onSyncComplete?: () => void;
+  token: string | null;
+  setToken: (token: string | null) => void;
 }
 
-export default function HistoryScreen({ activitiesList, onSyncComplete }: HistoryScreenProps) {
+export default function HistoryScreen({
+  activitiesList,
+  onSyncComplete,
+  token,
+  setToken,
+}: HistoryScreenProps) {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [token, setToken] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [lastSyncCount, setLastSyncCount] = useState<number | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
@@ -55,7 +61,13 @@ export default function HistoryScreen({ activitiesList, onSyncComplete }: Histor
       if (result.success) {
         onSyncComplete?.();
       } else {
-        Alert.alert('Sync Error', result.error || 'Unknown error');
+        if (result.status === 401 || result.status === 403) {
+          setToken(null);
+          Alert.alert('Session Expired', 'Please log in again.');
+          setShowAuthModal(true);
+        } else {
+          Alert.alert('Sync Error', result.error || 'Unknown error');
+        }
       }
     } catch (e: any) {
       Alert.alert('Sync Error', e.message);

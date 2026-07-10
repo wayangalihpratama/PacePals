@@ -47,7 +47,7 @@ describe("POST /api/v1/auth/register", () => {
     expect(res.body.error.code).toBe("EMAIL_TAKEN");
   });
 
-  it("returns 201 and success message on valid registration", async () => {
+  it("returns 201 and success message with token on valid registration", async () => {
     mockUser.findUnique.mockResolvedValueOnce(null);
     mockUser.create.mockResolvedValueOnce({
       id: "u2",
@@ -62,6 +62,7 @@ describe("POST /api/v1/auth/register", () => {
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
+    expect(typeof res.body.token).toBe("string");
   });
 });
 
