@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Platform } from 'react-native';
+import MapView, { Polyline } from 'react-native-maps';
 import { ActivityType, GPSPoint } from '../types';
 
 interface HomeScreenProps {
@@ -40,6 +41,21 @@ export default function HomeScreen({
   };
 
   const calculatedPace = Math.round(duration > 0 ? (duration / (distance / 1000)) : 0);
+
+  // Default region centered in Indonesia (Jakarta) if no points exist
+  const defaultRegion = {
+    latitude: -6.2088,
+    longitude: 106.8456,
+    latitudeDelta: 0.015,
+    longitudeDelta: 0.015,
+  };
+
+  const currentRegion = routePoints.length > 0 ? {
+    latitude: routePoints[routePoints.length - 1].latitude,
+    longitude: routePoints[routePoints.length - 1].longitude,
+    latitudeDelta: 0.005,
+    longitudeDelta: 0.005,
+  } : defaultRegion;
 
   return (
     <View style={styles.container}>
@@ -103,12 +119,23 @@ export default function HomeScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Mock Map / Visualizer Placeholder */}
-      <View style={styles.mapMock}>
-        <Text style={styles.mapMockText}>🗺️ Dynamic Offline Map Cache</Text>
-        {isTracking && (
-          <Text style={styles.mapMockTextSub}>Live GPS route line overlay drawing active...</Text>
-        )}
+      {/* Real Map Visualizer */}
+      <View style={styles.mapContainer}>
+        <MapView
+          style={StyleSheet.absoluteFillObject}
+          initialRegion={defaultRegion}
+          region={routePoints.length > 0 ? currentRegion : undefined}
+          showsUserLocation={true}
+          followsUserLocation={true}
+        >
+          {routePoints.length > 1 && (
+            <Polyline
+              coordinates={routePoints}
+              strokeColor="#5CD2A1"
+              strokeWidth={5}
+            />
+          )}
+        </MapView>
       </View>
     </View>
   );
@@ -230,26 +257,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 0.5,
   },
-  mapMock: {
-    backgroundColor: '#E8ECEF',
+  mapContainer: {
     borderRadius: 24,
     height: 240,
     marginTop: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#DFE3E6',
-    borderStyle: 'dashed',
-  },
-  mapMockText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#60656E',
-  },
-  mapMockTextSub: {
-    fontSize: 12,
-    color: '#8A8F98',
-    marginTop: 6,
-    fontWeight: '500',
   },
 });

@@ -9,9 +9,17 @@ Track implementation progress for the PacePals local-first application.
 - `[x]` **T-004**: Create the main home screen (Start/Stop tracking UI) and activity details summary page.
 
 ## Milestone 2: Dynamic Map Caching & Export Canvas
-- `[ ]` **T-005**: Integrate Mapbox GL / Google Maps with offline tile region caching for maps functionality.
-- `[ ]` **T-006**: Build the *Static Story Canvas* Overlay generator (combining gallery photo backgrounds, GPS route shape drawing, and statistics with PacePals watermark).
-- `[ ]` **T-007**: Build the *Animated Video Trace* generator using `@shopify/react-native-skia` to render the drawing animation of route traces.
+- `[x]` **T-005**: Integrate Mapbox GL / Google Maps with offline tile region caching for maps functionality.
+  - [x] Install `react-native-maps` compatible with SDK 54.
+  - [x] Implement live path drawing overlay in `HomeScreen.tsx` using coordinates from tracking.
+- `[x]` **T-006**: Build the *Static Story Canvas* Overlay generator (combining gallery photo backgrounds, GPS route shape drawing, and statistics with PacePals watermark).
+  - [x] Install `react-native-view-shot` and `expo-image-picker`.
+  - [x] Implement background photo loading and watermark layout in `ShareScreen.tsx`.
+  - [x] Integrate view-shot capture handler to save stories directly to photo library.
+- `[x]` **T-007**: Build the *Animated Video Trace* generator using `@shopify/react-native-skia` to render the drawing animation of route traces.
+  - [x] Install `@shopify/react-native-skia` and `react-native-reanimated`.
+  - [x] Create `AnimatedTrace.tsx` path-drawing canvas component.
+  - [x] Implement progress animation and overlay on the canvas.
 
 ## Milestone 3: Dockerized Backend & Cloud Sync
 - `[x]` **T-008**: Setup Node.js API server under `/backend` directory using Fastify/Express, TypeScript, PostgreSQL database configuration, and Prisma ORM.

@@ -3,13 +3,19 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@shopify/react-native-skia": "2.2.12",
     "expo": "~54.0.0",
-    "expo-location": "~19.0.8",
-    "expo-sqlite": "~16.0.10",
-    "expo-status-bar": "~3.0.9",
-    "expo-task-manager": "~14.0.9",
+    "expo-image-picker": "~17.0.11",
+    "expo-location": "*",
+    "expo-sqlite": "*",
+    "expo-status-bar": "*",
+    "expo-task-manager": "*",
     "react": "19.1.0",
-    "react-native": "0.81.0"
+    "react-native": "0.81.0",
+    "react-native-maps": "1.20.1",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-view-shot": "4.0.3",
+    "react-native-worklets": "0.5.1"
   },
   "devDependencies": {
     "@testing-library/react-native": "^13.3.3",

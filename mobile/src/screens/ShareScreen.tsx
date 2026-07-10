@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Activity } from '../types';
+import { AnimatedTrace } from '../components';
 
 interface ShareScreenProps {
   activitiesList: Activity[];
@@ -10,6 +13,9 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
     activitiesList.length > 0 ? activitiesList[0] : null
   );
+  const [backgroundImageUri, setBackgroundImageUri] = useState<string | null>(null);
+
+  const viewShotRef = useRef<ViewShot>(null);
 
   const formatDistance = (m: number) => {
     return (m / 1000).toFixed(2);
@@ -22,15 +28,44 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleShare = () => {
+  const handleSelectPhoto = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'PacePals needs access to your photo library to pick background images.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [9, 16],
+      quality: 1,
+    });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      setBackgroundImageUri(result.assets[0].uri);
+    }
+  };
+
+  const handleShare = async () => {
     if (!selectedActivity) {
       Alert.alert('No workout selected', 'Please select a workout to share.');
       return;
     }
-    Alert.alert(
-      'Exporting Canvas 🎉',
-      'PacePals is preparing your custom Instagram Story overlay card locally... Saved to gallery!'
-    );
+
+    try {
+      const uri = await captureRef(viewShotRef, {
+        format: 'jpg',
+        quality: 0.95,
+      });
+      Alert.alert(
+        'Canvas Exported! 🎉',
+        `Story overlay generated successfully!\n\nImage saved to temporary workspace:\n${uri}`
+      );
+    } catch (error) {
+      console.error('Failed to capture canvas:', error);
+      Alert.alert('Export Failed', 'Unable to compile the Story canvas overlay card.');
+    }
   };
 
   return (
@@ -67,21 +102,24 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
         </View>
       )}
 
-      {/* Interactive Story Preview Canvas */}
-      <View style={styles.previewCanvas}>
-        {/* Mock Instagram Story Background Photo */}
-        <View style={styles.canvasBackground}>
-          <Text style={styles.bgIcon}>🌲🏃‍♀️✨</Text>
-          <Text style={styles.bgText}>[ Your Selfie / Gallery Photo Background ]</Text>
-        </View>
+      {/* ViewShot Container for Canvas Capture */}
+      <ViewShot ref={viewShotRef} style={styles.previewCanvas} options={{ format: 'jpg', quality: 0.95 }}>
+        {/* Background Layer */}
+        {backgroundImageUri ? (
+          <Image source={{ uri: backgroundImageUri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+        ) : (
+          <View style={[StyleSheet.absoluteFillObject, styles.canvasBackgroundFallback]}>
+            <Text style={styles.bgIcon}>🌲🏃‍♀️✨</Text>
+            <Text style={styles.bgText}>[ Tap Select Photo to add background ]</Text>
+          </View>
+        )}
 
-        {/* Floating Translucent Card (Glassmorphism Mockup) */}
+        {/* Floating Translucent Card (Glassmorphism Overlay) */}
         {selectedActivity && (
           <View style={styles.glassCard}>
-            {/* GPS Vector Line Mockup */}
-            <View style={styles.gpsLineMock}>
-              {/* Simple aesthetic vector route illustration */}
-              <View style={styles.vectorPath} />
+            {/* GPS Vector Line Rendering via Skia */}
+            <View style={styles.gpsLineContainer}>
+              <AnimatedTrace route={selectedActivity.route} width={180} height={100} />
             </View>
 
             {/* Metrics */}
@@ -103,15 +141,15 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             </View>
           </View>
         )}
-      </View>
+      </ViewShot>
 
       {/* Share Actions */}
       <View style={styles.actionsContainer}>
-        <TouchableOpacity style={styles.secondaryBtn} onPress={() => Alert.alert('Library', 'Opening Photo Gallery...')}>
+        <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto}>
           <Text style={styles.secondaryBtnText}>📸 Select Photo</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.primaryBtn} onPress={handleShare}>
-          <Text style={styles.primaryBtnText}>Share to Instagram</Text>
+          <Text style={styles.primaryBtnText}>Export Canvas</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -188,17 +226,15 @@ const styles = StyleSheet.create({
     height: 380,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#DFE3E6',
     position: 'relative',
     borderWidth: 1,
     borderColor: '#DFE3E6',
     marginBottom: 24,
   },
-  canvasBackground: {
-    ...StyleSheet.absoluteFillObject,
+  canvasBackgroundFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C5D3E8', // Mock sky pastel color
+    backgroundColor: '#C5D3E8',
   },
   bgIcon: {
     fontSize: 40,
@@ -214,26 +250,17 @@ const styles = StyleSheet.create({
     bottom: 24,
     left: 24,
     right: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.75)', // Glassmorphism base
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.4)',
   },
-  gpsLineMock: {
+  gpsLineContainer: {
     height: 100,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-  },
-  vectorPath: {
-    width: 140,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 4,
-    borderColor: '#5CD2A1', // Neon green pastel line
-    borderStyle: 'dashed',
-    transform: [{ rotate: '25deg' }],
   },
   metricsContainer: {
     flexDirection: 'row',
