@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView, SafeAreaView } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Activity } from '../types';
@@ -69,106 +69,128 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-      <Text style={styles.sectionTitle}>Story Canvas</Text>
-
-      {/* Activity Selector */}
-      {activitiesList.length > 0 ? (
-        <View style={styles.selectorContainer}>
-          <Text style={styles.label}>Select Activity to Overlay:</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-            {activitiesList.map((activity) => {
-              const isSelected = selectedActivity?.id === activity.id;
-              return (
-                <TouchableOpacity
-                  key={activity.id}
-                  style={[styles.selectorItem, isSelected && styles.selectorItemActive]}
-                  onPress={() => setSelectedActivity(activity)}
-                >
-                  <Text style={[styles.selectorType, isSelected && styles.selectorTextActive]}>
-                    {activity.type}
-                  </Text>
-                  <Text style={[styles.selectorDetails, isSelected && styles.selectorTextActive]}>
-                    {formatDistance(activity.distance)} km
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-      ) : (
-        <View style={styles.emptySelector}>
-          <Text style={styles.emptyText}>No activities recorded yet to generate canvas.</Text>
-        </View>
-      )}
-
-      {/* ViewShot Container for Canvas Capture */}
-      <ViewShot ref={viewShotRef} style={styles.previewCanvas} options={{ format: 'jpg', quality: 0.95 }}>
-        {/* Background Layer */}
-        {backgroundImageUri ? (
-          <Image source={{ uri: backgroundImageUri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
-        ) : (
-          <View style={[StyleSheet.absoluteFillObject, styles.canvasBackgroundFallback]}>
-            <Text style={styles.bgIcon}>🌲🏃‍♀️✨</Text>
-            <Text style={styles.bgText}>[ Tap Select Photo to add background ]</Text>
-          </View>
-        )}
-
-        {/* Floating Translucent Card (Glassmorphism Overlay) */}
-        {selectedActivity && (
-          <View style={styles.glassCard}>
-            {/* GPS Vector Line Rendering via Skia */}
-            <View style={styles.gpsLineContainer}>
-              <AnimatedTrace route={selectedActivity.route} width={180} height={100} />
-            </View>
-
-            {/* Metrics */}
-            <View style={styles.metricsContainer}>
-              <View>
-                <Text style={styles.metricVal}>{formatDistance(selectedActivity.distance)} km</Text>
-                <Text style={styles.metricLabel}>Distance</Text>
-              </View>
-              <View style={styles.divider} />
-              <View>
-                <Text style={styles.metricVal}>{formatPace(selectedActivity.avgPace)} /km</Text>
-                <Text style={styles.metricLabel}>Pace</Text>
-              </View>
-            </View>
-
-            {/* Watermark Branding */}
-            <View style={styles.brandWatermark}>
-              <Text style={styles.watermarkText}>👟 PacePals</Text>
-            </View>
-          </View>
-        )}
-      </ViewShot>
-
-      {/* Share Actions */}
-      <View style={styles.actionsContainer}>
-        <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto}>
-          <Text style={styles.secondaryBtnText}>📸 Select Photo</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.primaryBtn} onPress={handleShare}>
-          <Text style={styles.primaryBtnText}>Export Canvas</Text>
-        </TouchableOpacity>
+    <SafeAreaView style={styles.screenWrapper}>
+      {/* Page Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>PacePals</Text>
+        <Text style={styles.headerSubtitle}>Story Canvas</Text>
       </View>
-    </ScrollView>
+
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Activity Selector */}
+        {activitiesList.length > 0 ? (
+          <View style={styles.selectorContainer}>
+            <Text style={styles.label}>Select Activity to Overlay:</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
+              {activitiesList.map((activity) => {
+                const isSelected = selectedActivity?.id === activity.id;
+                return (
+                  <TouchableOpacity
+                    key={activity.id}
+                    style={[styles.selectorItem, isSelected && styles.selectorItemActive]}
+                    onPress={() => setSelectedActivity(activity)}
+                  >
+                    <Text style={[styles.selectorType, isSelected && styles.selectorTextActive]}>
+                      {activity.type}
+                    </Text>
+                    <Text style={[styles.selectorDetails, isSelected && styles.selectorTextActive]}>
+                      {formatDistance(activity.distance)} km
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : (
+          <View style={styles.emptySelector}>
+            <Text style={styles.emptyText}>No activities recorded yet to generate canvas.</Text>
+          </View>
+        )}
+
+        {/* ViewShot Container for Canvas Capture */}
+        <ViewShot ref={viewShotRef} style={styles.previewCanvas} options={{ format: 'jpg', quality: 0.95 }}>
+          {/* Background Layer */}
+          {backgroundImageUri ? (
+            <Image source={{ uri: backgroundImageUri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+          ) : (
+            <View style={[StyleSheet.absoluteFillObject, styles.canvasBackgroundFallback]}>
+              <Text style={styles.bgIcon}>🌲🏃‍♀️✨</Text>
+              <Text style={styles.bgText}>[ Tap Select Photo to add background ]</Text>
+            </View>
+          )}
+
+          {/* Floating Translucent Card (Glassmorphism Overlay) */}
+          {selectedActivity && (
+            <View style={styles.glassCard}>
+              {/* GPS Vector Line Rendering via Skia */}
+              <View style={styles.gpsLineContainer}>
+                <AnimatedTrace route={selectedActivity.route} width={180} height={100} />
+              </View>
+
+              {/* Metrics */}
+              <View style={styles.metricsContainer}>
+                <View>
+                  <Text style={styles.metricVal}>{formatDistance(selectedActivity.distance)} km</Text>
+                  <Text style={styles.metricLabel}>Distance</Text>
+                </View>
+                <View style={styles.divider} />
+                <View>
+                  <Text style={styles.metricVal}>{formatPace(selectedActivity.avgPace)} /km</Text>
+                  <Text style={styles.metricLabel}>Pace</Text>
+                </View>
+              </View>
+
+              {/* Watermark Branding */}
+              <View style={styles.brandWatermark}>
+                <Text style={styles.watermarkText}>👟 PacePals</Text>
+              </View>
+            </View>
+          )}
+        </ViewShot>
+
+        {/* Share Actions */}
+        <View style={styles.actionsContainer}>
+          <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto}>
+            <Text style={styles.secondaryBtnText}>📸 Select Photo</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleShare}>
+            <Text style={styles.primaryBtnText}>Export Canvas</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screenWrapper: {
+    flex: 1,
+    backgroundColor: '#FAF9F6',
+  },
+  header: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#1A1C1E',
+    letterSpacing: -0.5,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#8A8F98',
+    marginTop: 2,
+    fontWeight: '500',
+  },
   container: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#1A1C1E',
-    marginBottom: 16,
-    letterSpacing: -0.4,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
   },
   selectorContainer: {
     marginBottom: 20,

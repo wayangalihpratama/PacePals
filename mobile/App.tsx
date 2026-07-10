@@ -216,19 +216,10 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar style="dark" />
 
-      {/* Top Safe Area Wrapper for Content */}
-      <SafeAreaView style={styles.contentSafeArea}>
-        {/* App Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>PacePals</Text>
-          <Text style={styles.headerSubtitle}>Local-First Tracker</Text>
-        </View>
-
-        {/* Screen Area */}
-        <View style={styles.screenContainer}>
-          {renderScreen()}
-        </View>
-      </SafeAreaView>
+      {/* Screen Area (Zero paddings by default; screens handle their own layout) */}
+      <View style={styles.screenContainer}>
+        {renderScreen()}
+      </View>
 
       {/* Bottom Menu Navigation */}
       <BottomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -244,26 +235,7 @@ const styles = StyleSheet.create({
   contentSafeArea: {
     flex: 1,
   },
-  header: {
-    paddingHorizontal: 24,
-    paddingTop: Platform.OS === 'android' ? 40 : 16,
-    paddingBottom: 8,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#1A1C1E',
-    letterSpacing: -0.5,
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8A8F98',
-    marginTop: 2,
-    fontWeight: '500',
-  },
   screenContainer: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 16,
   },
 });

@@ -59,83 +59,89 @@ export default function HomeScreen({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.card, styles.activeCard]}>
-        <Text style={styles.activeCardTitle}>
-          {isTracking ? 'Currently Tracking' : 'Ready to Start'}
-        </Text>
+      {/* Real Map Visualizer (Full Screen) */}
+      <MapView
+        style={StyleSheet.absoluteFillObject}
+        initialRegion={defaultRegion}
+        region={routePoints.length > 0 ? currentRegion : undefined}
+        showsUserLocation={true}
+        followsUserLocation={true}
+      >
+        {routePoints.length > 1 && (
+          <Polyline
+            coordinates={routePoints}
+            strokeColor="#5CD2A1"
+            strokeWidth={5}
+          />
+        )}
+      </MapView>
 
-        {/* Activity Type Toggle */}
-        {!isTracking && (
-          <View style={styles.toggleContainer}>
+      {/* Compact Bottom Sheet Panel (Flush with screen bottom edges) */}
+      <View style={styles.bottomSheet}>
+        {!isTracking ? (
+          <View style={styles.compactRow}>
+            {/* Activity Type Toggle */}
+            <View style={styles.toggleContainerCompact}>
+              <TouchableOpacity
+                style={[styles.toggleBtn, activityType === 'RUN' && styles.toggleBtnActive]}
+                onPress={() => setActivityType('RUN')}
+              >
+                <Text style={[styles.toggleText, activityType === 'RUN' && styles.toggleTextActive]}>Run</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleBtn, activityType === 'CYCLING' && styles.toggleBtnActive]}
+                onPress={() => setActivityType('CYCLING')}
+              >
+                <Text style={[styles.toggleText, activityType === 'CYCLING' && styles.toggleTextActive]}>Cycling</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Start Button */}
             <TouchableOpacity
-              style={[styles.toggleBtn, activityType === 'RUN' && styles.toggleBtnActive]}
-              onPress={() => setActivityType('RUN')}
+              style={[styles.actionButtonCompact, styles.startBtn]}
+              onPress={onStartStop}
+              activeOpacity={0.8}
             >
-              <Text style={[styles.toggleText, activityType === 'RUN' && styles.toggleTextActive]}>Run</Text>
+              <Text style={styles.actionBtnTextCompact}>START</Text>
             </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.trackingContainer}>
+            {/* Stats Display */}
+            <View style={styles.statsContainerCompact}>
+              <View style={styles.statBoxCompact}>
+                <Text style={styles.statLabelCompact}>Distance</Text>
+                <Text style={styles.statValueCompact}>
+                  {formatDistance(distance)} <Text style={styles.statUnitCompact}>km</Text>
+                </Text>
+              </View>
+              <View style={styles.statBoxCompact}>
+                <Text style={styles.statLabelCompact}>Duration</Text>
+                <Text style={styles.statValueCompact}>{formatDuration(duration)}</Text>
+              </View>
+              <View style={styles.statBoxCompact}>
+                <Text style={styles.statLabelCompact}>Avg Pace</Text>
+                <Text style={styles.statValueCompact}>{formatPace(calculatedPace)}</Text>
+              </View>
+            </View>
+
+            {/* Route Status Info */}
+            <View style={styles.routeStatus}>
+              <Text style={styles.routeStatusText}>
+                📍 Route points: {routePoints.length}
+              </Text>
+            </View>
+
+            {/* Stop Trigger */}
             <TouchableOpacity
-              style={[styles.toggleBtn, activityType === 'CYCLING' && styles.toggleBtnActive]}
-              onPress={() => setActivityType('CYCLING')}
+              style={[styles.actionButtonCompact, styles.stopBtn]}
+              onPress={onStartStop}
+              activeOpacity={0.8}
             >
-              <Text style={[styles.toggleText, activityType === 'CYCLING' && styles.toggleTextActive]}>Cycling</Text>
+              <Text style={styles.actionBtnTextCompact}>STOP WORKOUT</Text>
             </TouchableOpacity>
           </View>
         )}
-
-        {/* Stats Display */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Distance</Text>
-            <Text style={styles.statValue}>
-              {formatDistance(distance)} <Text style={styles.statUnit}>km</Text>
-            </Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Duration</Text>
-            <Text style={styles.statValue}>{formatDuration(duration)}</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Avg Pace</Text>
-            <Text style={styles.statValue}>{formatPace(calculatedPace)}</Text>
-          </View>
-        </View>
-
-        {/* Route Info Status */}
-        {isTracking && (
-          <View style={styles.routeStatus}>
-            <Text style={styles.routeStatusText}>
-              📍 Route points collected: {routePoints.length}
-            </Text>
-          </View>
-        )}
-
-        {/* Start/Stop Trigger */}
-        <TouchableOpacity
-          style={[styles.actionButton, isTracking ? styles.stopBtn : styles.startBtn]}
-          onPress={onStartStop}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.actionBtnText}>{isTracking ? 'STOP WORKOUT' : 'START WORKOUT'}</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Real Map Visualizer */}
-      <View style={styles.mapContainer}>
-        <MapView
-          style={StyleSheet.absoluteFillObject}
-          initialRegion={defaultRegion}
-          region={routePoints.length > 0 ? currentRegion : undefined}
-          showsUserLocation={true}
-          followsUserLocation={true}
-        >
-          {routePoints.length > 1 && (
-            <Polyline
-              coordinates={routePoints}
-              strokeColor="#5CD2A1"
-              strokeWidth={5}
-            />
-          )}
-        </MapView>
       </View>
     </View>
   );
@@ -144,35 +150,38 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    position: 'relative',
   },
-  card: {
+  bottomSheet: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.06,
     shadowRadius: 12,
-    elevation: 2,
+    elevation: 8,
     borderWidth: 1,
     borderColor: '#F0F2F5',
   },
-  activeCard: {},
-  activeCardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#8A8F98',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    textAlign: 'center',
-    marginBottom: 16,
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
   },
-  toggleContainer: {
+  toggleContainerCompact: {
+    flex: 1.2,
     flexDirection: 'row',
     backgroundColor: '#F0F2F5',
     borderRadius: 16,
     padding: 4,
-    marginBottom: 24,
   },
   toggleBtn: {
     flex: 1,
@@ -196,54 +205,12 @@ const styles = StyleSheet.create({
   toggleTextActive: {
     color: '#1A1C1E',
   },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 24,
-  },
-  statBox: {
-    alignItems: 'center',
+  actionButtonCompact: {
     flex: 1,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#8A8F98',
-    fontWeight: '600',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  statValue: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#1A1C1E',
-  },
-  statUnit: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#8A8F98',
-  },
-  routeStatus: {
-    backgroundColor: '#E6F9F0',
-    padding: 10,
-    borderRadius: 12,
-    marginBottom: 20,
-    alignItems: 'center',
-  },
-  routeStatusText: {
-    color: '#28A745',
-    fontWeight: '600',
-    fontSize: 13,
-  },
-  actionButton: {
-    paddingVertical: 16,
+    paddingVertical: 14,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
   },
   startBtn: {
     backgroundColor: '#5CD2A1',
@@ -251,18 +218,52 @@ const styles = StyleSheet.create({
   stopBtn: {
     backgroundColor: '#FF6B6B',
   },
-  actionBtnText: {
+  actionBtnTextCompact: {
     color: '#FFFFFF',
     fontWeight: '800',
-    fontSize: 16,
+    fontSize: 15,
     letterSpacing: 0.5,
   },
-  mapContainer: {
-    borderRadius: 24,
-    height: 240,
-    marginTop: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#DFE3E6',
+  trackingContainer: {
+    width: '100%',
+  },
+  statsContainerCompact: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  statBoxCompact: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statLabelCompact: {
+    fontSize: 11,
+    color: '#8A8F98',
+    fontWeight: '700',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  statValueCompact: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#1A1C1E',
+  },
+  statUnitCompact: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#8A8F98',
+  },
+  routeStatus: {
+    backgroundColor: '#E6F9F0',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    marginBottom: 16,
+    alignSelf: 'center',
+  },
+  routeStatusText: {
+    color: '#28A745',
+    fontWeight: '600',
+    fontSize: 12,
   },
 });

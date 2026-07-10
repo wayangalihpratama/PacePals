@@ -2,6 +2,27 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import HomeScreen from '../screens/HomeScreen';
 
+// Mock react-native-maps
+jest.mock('react-native-maps', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  class MockMapView extends React.Component {
+    render() {
+      return <View>{this.props.children}</View>;
+    }
+  }
+  class MockPolyline extends React.Component {
+    render() {
+      return <View />;
+    }
+  }
+  return {
+    __esModule: true,
+    default: MockMapView,
+    Polyline: MockPolyline,
+  };
+});
+
 describe('HomeScreen Component', () => {
   const mockProps = {
     isTracking: false,
@@ -15,8 +36,9 @@ describe('HomeScreen Component', () => {
 
   it('renders correctly in ready status', () => {
     const { getByText } = render(<HomeScreen {...mockProps} />);
-    expect(getByText('Ready to Start')).toBeTruthy();
-    expect(getByText('START WORKOUT')).toBeTruthy();
+    expect(getByText('Run')).toBeTruthy();
+    expect(getByText('Cycling')).toBeTruthy();
+    expect(getByText('START')).toBeTruthy();
   });
 
   it('toggles activity type when ready', () => {
@@ -28,7 +50,7 @@ describe('HomeScreen Component', () => {
 
   it('triggers start/stop handler on button click', () => {
     const { getByText } = render(<HomeScreen {...mockProps} />);
-    const actionBtn = getByText('START WORKOUT');
+    const actionBtn = getByText('START');
     fireEvent.press(actionBtn);
     expect(mockProps.onStartStop).toHaveBeenCalled();
   });
@@ -37,7 +59,6 @@ describe('HomeScreen Component', () => {
     const { getByText } = render(
       <HomeScreen {...mockProps} isTracking={true} distance={1500} duration={360} />
     );
-    expect(getByText('Currently Tracking')).toBeTruthy();
     expect(getByText('STOP WORKOUT')).toBeTruthy();
     expect(getByText(/1\.50/)).toBeTruthy(); // 1500 meters is 1.50 km
   });

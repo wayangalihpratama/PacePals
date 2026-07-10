@@ -1,5 +1,4 @@
-import React from 'react';
-import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, SafeAreaView } from 'react-native';
 import { Activity } from '../types';
 
 interface HistoryScreenProps {
@@ -7,7 +6,6 @@ interface HistoryScreenProps {
 }
 
 export default function HistoryScreen({ activitiesList }: HistoryScreenProps) {
-
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const secs = sec % 60;
@@ -26,95 +24,129 @@ export default function HistoryScreen({ activitiesList }: HistoryScreenProps) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-      <Text style={styles.sectionTitle}>Workout History</Text>
+    <SafeAreaView style={styles.screenWrapper}>
+      {/* Page Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>PacePals</Text>
+        <Text style={styles.headerSubtitle}>Workout History</Text>
+      </View>
 
-      {activitiesList.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No workouts recorded yet.</Text>
-          <Text style={styles.emptyTextSub}>Your offline activities will be listed here.</Text>
-        </View>
-      ) : (
-        activitiesList.map((activity) => (
-          <View key={activity.id} style={styles.historyItem}>
-            <View style={styles.historyHeader}>
-              <Text style={styles.historyType}>{activity.type}</Text>
-              <Text style={styles.historyDate}>
-                {new Date(activity.startedAt).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </Text>
-            </View>
-            <View style={styles.historyStats}>
-              <View>
-                <Text style={styles.historyStatLabel}>Distance</Text>
-                <Text style={styles.historyStatVal}>{formatDistance(activity.distance)} km</Text>
-              </View>
-              <View>
-                <Text style={styles.historyStatLabel}>Duration</Text>
-                <Text style={styles.historyStatVal}>{formatDuration(activity.duration)}</Text>
-              </View>
-              <View>
-                <Text style={styles.historyStatLabel}>Avg Pace</Text>
-                <Text style={styles.historyStatVal}>{formatPace(activity.avgPace)} /km</Text>
-              </View>
-            </View>
-            <Text style={styles.gpsBadge}>📍 {activity.route.length} GPS Points</Text>
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {activitiesList.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No workouts recorded yet.</Text>
+            <Text style={styles.emptyTextSub}>Your offline activities will be listed here.</Text>
           </View>
-        ))
-      )}
-    </ScrollView>
+        ) : (
+          activitiesList.map((activity) => (
+            <View key={activity.id} style={styles.historyItem}>
+              <View style={styles.historyHeader}>
+                <Text style={styles.historyType}>{activity.type}</Text>
+                <Text style={styles.historyDate}>
+                  {new Date(activity.startedAt).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </Text>
+              </View>
+
+              <View style={styles.historyStats}>
+                <View>
+                  <Text style={styles.historyStatLabel}>Distance</Text>
+                  <Text style={styles.historyStatVal}>{formatDistance(activity.distance)} km</Text>
+                </View>
+                <View>
+                  <Text style={styles.historyStatLabel}>Duration</Text>
+                  <Text style={styles.historyStatVal}>{formatDuration(activity.duration)}</Text>
+                </View>
+                <View>
+                  <Text style={styles.historyStatLabel}>Pace</Text>
+                  <Text style={styles.historyStatVal}>{formatPace(activity.avgPace)} /km</Text>
+                </View>
+              </View>
+
+              {activity.route && activity.route.length > 0 && (
+                <Text style={styles.gpsBadge}>📍 GPS Route Trace Saved</Text>
+              )}
+            </View>
+          ))
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screenWrapper: {
+    flex: 1,
+    backgroundColor: '#FAF9F6',
+  },
+  header: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#1A1C1E',
+    letterSpacing: -0.5,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#8A8F98',
+    marginTop: 2,
+    fontWeight: '500',
+  },
   container: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#1A1C1E',
-    marginBottom: 16,
-    letterSpacing: -0.4,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
   },
   emptyContainer: {
+    padding: 32,
     alignItems: 'center',
-    paddingVertical: 80,
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#F0F2F5',
+    marginTop: 20,
   },
   emptyText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#60656E',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   emptyTextSub: {
     fontSize: 13,
     color: '#8A8F98',
+    fontWeight: '500',
   },
   historyItem: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 20,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#F0F2F5',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.02,
-    shadowRadius: 4,
+    shadowRadius: 6,
     elevation: 1,
   },
   historyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    alignItems: 'center',
+    marginBottom: 12,
   },
   historyType: {
     fontSize: 13,
