@@ -31,3 +31,9 @@ Track implementation progress for the PacePals local-first application.
   - [x] Update mobile SQLite table creation to include `is_synced` field.
   - [x] Implement mobile service handler to post unsynced activities to cloud sync endpoint.
   - [x] Add Sync Trigger UI (Button & Status indicator) inside HistoryScreen.
+
+## Milestone 4: Ghost Runner & Pacer Partner
+- `[ ]` **T-017**: Add target pacer settings panel to HomeScreen (select Constant Pace or Ghost Activity).
+- `[ ]` **T-018**: Build pacer calculation/interpolation engine inside GPS update loop.
+- `[ ]` **T-019**: Integrate HUD indicators (relative meters/seconds status, pacer distance readout) into active tracking layout.
+
