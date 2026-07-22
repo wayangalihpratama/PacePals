@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView, SafeAreaView, TextInput } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -26,6 +26,11 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   const [overlayPosition, setOverlayPosition] = useState<'BOTTOM' | 'TOP' | 'CENTER'>('BOTTOM');
   const [overlayTheme, setOverlayTheme] = useState<'CLASSIC' | 'DARK' | 'MINT' | 'SUNSET'>('CLASSIC');
   const [routeColor, setRouteColor] = useState<string>('#10B981');
+
+  // Customization presets: Layout, Speed, Caption
+  const [metricLayout, setMetricLayout] = useState<'ROW' | 'SIDEBAR' | 'HEADER'>('ROW');
+  const [animationSpeed, setAnimationSpeed] = useState<'NORMAL' | 'SLOW' | 'STATIC'>('NORMAL');
+  const [captionText, setCaptionText] = useState('');
 
   const viewShotRef = useRef<ViewShot>(null);
 
@@ -196,29 +201,100 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
           {/* Floating Glass Overlay Layer */}
           {selectedActivity && (showRoute || showStats || showWatermark) && (
             <View style={getGlassCardStyles()}>
-              {/* GPS Vector Line Rendering via Skia */}
-              {showRoute && (
-                <View style={styles.gpsLineContainer}>
-                  <AnimatedTrace route={selectedActivity.route} width={180} height={100} color={routeColor} />
-                </View>
+              {/* Optional Caption Sticker */}
+              {captionText.trim().length > 0 && (
+                <Text style={[styles.captionStickerText, getTextColorStyle()]}>
+                  {captionText}
+                </Text>
               )}
 
-              {/* Metrics */}
-              {showStats && (
-                <View style={styles.metricsContainer}>
-                  <View style={styles.metricItem}>
-                    <Text style={[styles.metricVal, getTextColorStyle()]}>
-                      {formatDistance(selectedActivity.distance)}
-                    </Text>
-                    <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>km</Text>
-                  </View>
-                  <View style={[styles.divider, getDividerColorStyle()]} />
-                  <View style={styles.metricItem}>
-                    <Text style={[styles.metricVal, getTextColorStyle()]}>
-                      {formatPace(selectedActivity.avgPace)}
-                    </Text>
-                    <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>/km pace</Text>
-                  </View>
+              {/* Dynamic Metric Layout System */}
+              {metricLayout === 'SIDEBAR' ? (
+                <View style={styles.sidebarLayoutContainer}>
+                  {showRoute && (
+                    <View style={styles.gpsSidebarContainer}>
+                      <AnimatedTrace
+                        route={selectedActivity.route}
+                        width={110}
+                        height={110}
+                        color={routeColor}
+                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
+                        isStatic={animationSpeed === 'STATIC'}
+                      />
+                    </View>
+                  )}
+                  {showStats && (
+                    <View style={styles.sidebarMetricsCol}>
+                      <View style={styles.sidebarMetricItem}>
+                        <Text style={[styles.metricVal, getTextColorStyle(), { fontSize: 16 }]}>
+                          {formatDistance(selectedActivity.distance)}
+                        </Text>
+                        <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>km</Text>
+                      </View>
+                      <View style={[styles.sidebarDivider, getDividerColorStyle()]} />
+                      <View style={styles.sidebarMetricItem}>
+                        <Text style={[styles.metricVal, getTextColorStyle(), { fontSize: 16 }]}>
+                          {formatPace(selectedActivity.avgPace)}
+                        </Text>
+                        <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>/km</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              ) : metricLayout === 'HEADER' ? (
+                <View>
+                  {showStats && (
+                    <View style={styles.headerMetricsRow}>
+                      <Text style={[styles.headerMetricText, getTextColorStyle()]}>
+                        ⚡ {formatDistance(selectedActivity.distance)} km  •  ⏱️ {formatPace(selectedActivity.avgPace)} /km
+                      </Text>
+                    </View>
+                  )}
+                  {showRoute && (
+                    <View style={styles.gpsLineContainer}>
+                      <AnimatedTrace
+                        route={selectedActivity.route}
+                        width={180}
+                        height={100}
+                        color={routeColor}
+                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
+                        isStatic={animationSpeed === 'STATIC'}
+                      />
+                    </View>
+                  )}
+                </View>
+              ) : (
+                // Default ROW layout
+                <View>
+                  {showRoute && (
+                    <View style={styles.gpsLineContainer}>
+                      <AnimatedTrace
+                        route={selectedActivity.route}
+                        width={180}
+                        height={100}
+                        color={routeColor}
+                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
+                        isStatic={animationSpeed === 'STATIC'}
+                      />
+                    </View>
+                  )}
+                  {showStats && (
+                    <View style={styles.metricsContainer}>
+                      <View style={styles.metricItem}>
+                        <Text style={[styles.metricVal, getTextColorStyle()]}>
+                          {formatDistance(selectedActivity.distance)}
+                        </Text>
+                        <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>km</Text>
+                      </View>
+                      <View style={[styles.divider, getDividerColorStyle()]} />
+                      <View style={styles.metricItem}>
+                        <Text style={[styles.metricVal, getTextColorStyle()]}>
+                          {formatPace(selectedActivity.avgPace)}
+                        </Text>
+                        <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>/km pace</Text>
+                      </View>
+                    </View>
+                  )}
                 </View>
               )}
 
@@ -227,7 +303,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                 <View style={[
                   styles.brandWatermark,
                   getWatermarkBorderColorStyle(),
-                  !showStats && { borderTopWidth: 0, paddingTop: 0 }
+                  (!showStats && metricLayout !== 'SIDEBAR') && { borderTopWidth: 0, paddingTop: 0 }
                 ]}>
                   <Text style={[styles.watermarkText, getTextColorStyle()]}>👟 PacePals</Text>
                 </View>
@@ -239,6 +315,19 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
         {/* Customization Control Panel */}
         {selectedActivity && (
           <View style={styles.customizerCard}>
+            {/* Caption Text Sticker input */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Sticker Caption:</Text>
+              <TextInput
+                style={styles.captionInput}
+                placeholder="Enter caption text (e.g. Morning Jog! ☀️)"
+                placeholderTextColor="#9CA3AF"
+                value={captionText}
+                onChangeText={setCaptionText}
+                maxLength={45}
+              />
+            </View>
+
             {/* 1. Visibility Toggles */}
             <View style={styles.customizerSection}>
               <Text style={styles.sectionLabel}>Display Elements:</Text>
@@ -269,6 +358,44 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                   <Feather name="award" size={12} color={showWatermark ? '#FFFFFF' : '#4B5563'} style={styles.pillIconLeft} />
                   <Text style={[styles.customPillText, showWatermark && styles.customPillTextActive]}>Watermark</Text>
                 </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* 1b. Metric Layout Style */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Metric Layout:</Text>
+              <View style={styles.pillRow}>
+                {(['ROW', 'SIDEBAR', 'HEADER'] as const).map((mode) => (
+                  <TouchableOpacity
+                    key={mode}
+                    style={[styles.customPill, metricLayout === mode && styles.customPillActive]}
+                    onPress={() => setMetricLayout(mode)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.customPillText, metricLayout === mode && styles.customPillTextActive]}>
+                      {mode.toLowerCase()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* 1c. Animation Speeds */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Animation Profile:</Text>
+              <View style={styles.pillRow}>
+                {(['NORMAL', 'SLOW', 'STATIC'] as const).map((speed) => (
+                  <TouchableOpacity
+                    key={speed}
+                    style={[styles.customPill, animationSpeed === speed && styles.customPillActive]}
+                    onPress={() => setAnimationSpeed(speed)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.customPillText, animationSpeed === speed && styles.customPillTextActive]}>
+                      {speed.toLowerCase()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             </View>
 
@@ -688,5 +815,56 @@ const styles = StyleSheet.create({
   colorDotSelected: {
     borderColor: '#111827',
     transform: [{ scale: 1.1 }],
+  },
+  captionStickerText: {
+    fontSize: 13,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginBottom: 10,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  sidebarLayoutContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  gpsSidebarContainer: {
+    flex: 1.2,
+    height: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sidebarMetricsCol: {
+    flex: 1,
+    gap: 8,
+    alignItems: 'center',
+  },
+  sidebarMetricItem: {
+    alignItems: 'center',
+  },
+  sidebarDivider: {
+    height: 1,
+    width: '60%',
+  },
+  headerMetricsRow: {
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  headerMetricText: {
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  captionInput: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 13,
+    color: '#111827',
+    backgroundColor: '#F9FAFB',
   },
 });

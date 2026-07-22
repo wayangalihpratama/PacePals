@@ -48,12 +48,20 @@ To build these features on Expo SDK 54, we will need to install:
 * Build `<StoryCanvas>` preview containing:
   * Fullscreen background `<Image>` component.
   * Translucent overlay card (`rgba(255,255,255,0.75)`) containing activity type badge, stats (distance, pace, duration), and a custom vector path of the GPS route.
+* **Layout Presets**: Support Horizontal Row, Vertical Sidebar, and Header Bar presets for statistical overlays.
+* **Sticker Caption**: Support user-inputted custom text stickers overlaying the canvas card.
+* **Overlay Themes**: Classic (translucent white), Dark (translucent charcoal), Mint (emerald), and Sunset (orange) styles.
+* **Route Color Customization**: Allow users to select emerald, cobalt, coral, or gold colors.
+* **Card Placement**: Support Top, Center, and Bottom overlay positions.
 * Capture button executing `captureRef` on the canvas wrapper to save to camera roll.
 
 #### Skia Animated Trace Component (`mobile/src/components/AnimatedTrace.tsx`)
 * Create a Skia canvas using Canvas from `@shopify/react-native-skia`.
-* Fit GPS coordinate path inside bounds of Skia viewport.
-* Use a React Native `SharedValue` from `react-native-reanimated` to animate the path's `strokeDashoffset` from `1` to `0` over 5 seconds.
+* Fit GPS coordinate path inside bounds of Skia viewport using **true spatial projection (cosine latitude scaling)** to maintain absolute route shape proportions and prevent geometric distortion.
+* Support configurable animation durations (e.g. Normal 2.5s, Slow 6s) and a `isStatic` bypass mode to render routes instantly.
+
+#### Workout History Screen integration (`mobile/src/screens/HistoryScreen.tsx`)
+* Render miniature static route traces (`width={80}`, `height={80}`) directly on the right side of past workout cards using the `isStatic` configuration, allowing instant route recognition.
 
 ---
 

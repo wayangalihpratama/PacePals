@@ -7,6 +7,7 @@ import { Feather } from '@expo/vector-icons';
 import { Activity } from '../types';
 import { loginUser, registerUser, syncActivities } from '../services/syncService';
 import { formatDistance, formatDuration, formatPace } from '../utils/formatters';
+import { AnimatedTrace } from '../components';
 
 interface HistoryScreenProps {
   activitiesList: Activity[];
@@ -236,58 +237,76 @@ export default function HistoryScreen({
         ) : (
           activitiesList.map((activity) => (
             <View key={activity.id} style={styles.historyItem}>
-              <View style={styles.historyHeader}>
-                <View style={styles.historyTypeRow}>
-                  <Feather
-                    name={activity.type === 'RUN' ? 'zap' : 'wind'}
-                    size={14}
-                    color={activity.type === 'RUN' ? '#10B981' : '#3B82F6'}
-                  />
-                  <Text style={styles.historyType}>{activity.type}</Text>
-                </View>
-                <Text style={styles.historyDate}>
-                  {new Date(activity.startedAt).toLocaleDateString(undefined, {
-                    month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit',
-                  })}
-                </Text>
-              </View>
+              <View style={styles.historyCardContent}>
+                {/* Left Column: Stats & details */}
+                <View style={styles.historyLeftCol}>
+                  <View style={styles.historyHeader}>
+                    <View style={styles.historyTypeRow}>
+                      <Feather
+                        name={activity.type === 'RUN' ? 'zap' : 'wind'}
+                        size={14}
+                        color={activity.type === 'RUN' ? '#10B981' : '#3B82F6'}
+                      />
+                      <Text style={styles.historyType}>{activity.type}</Text>
+                    </View>
+                    <Text style={styles.historyDate}>
+                      {new Date(activity.startedAt).toLocaleDateString(undefined, {
+                        month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit',
+                      })}
+                    </Text>
+                  </View>
 
-              <View style={styles.historyStats}>
-                <View style={styles.statItem}>
-                  <Text style={styles.historyStatVal}>{formatDistance(activity.distance)}</Text>
-                  <Text style={styles.historyStatLabel}>km</Text>
-                </View>
-                <View style={styles.statDivider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.historyStatVal}>{formatDuration(activity.duration)}</Text>
-                  <Text style={styles.historyStatLabel}>duration</Text>
-                </View>
-                <View style={styles.statDivider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.historyStatVal}>{formatPace(activity.avgPace)}</Text>
-                  <Text style={styles.historyStatLabel}>/km pace</Text>
-                </View>
-              </View>
+                  <View style={styles.historyStats}>
+                    <View style={styles.statItem}>
+                      <Text style={styles.historyStatVal}>{formatDistance(activity.distance)}</Text>
+                      <Text style={styles.historyStatLabel}>km</Text>
+                    </View>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statItem}>
+                      <Text style={styles.historyStatVal}>{formatDuration(activity.duration)}</Text>
+                      <Text style={styles.historyStatLabel}>dur</Text>
+                    </View>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statItem}>
+                      <Text style={styles.historyStatVal}>{formatPace(activity.avgPace)}</Text>
+                      <Text style={styles.historyStatLabel}>/km pace</Text>
+                    </View>
+                  </View>
 
-              <View style={styles.badgeRow}>
-                {activity.route && activity.route.length > 0 && (
-                  <View style={styles.gpsPill}>
-                    <Feather name="map-pin" size={10} color="#4B5563" style={styles.pillIcon} />
-                    <Text style={styles.gpsPillText}>GPS</Text>
+                  <View style={styles.badgeRow}>
+                    {activity.route && activity.route.length > 0 && (
+                      <View style={styles.gpsPill}>
+                        <Feather name="map-pin" size={10} color="#4B5563" style={styles.pillIcon} />
+                        <Text style={styles.gpsPillText}>GPS</Text>
+                      </View>
+                    )}
+                    <View style={[styles.syncPill, activity.isSynced ? styles.syncPillSynced : styles.syncPillPending]}>
+                      <Feather
+                        name={activity.isSynced ? 'check' : 'cloud-off'}
+                        size={10}
+                        color={activity.isSynced ? '#10B981' : '#D97706'}
+                        style={styles.pillIcon}
+                      />
+                      <Text style={[styles.syncPillText, activity.isSynced ? styles.syncPillTextSynced : styles.syncPillTextPending]}>
+                        {activity.isSynced ? 'Backed up' : 'Local only'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Right Column: Skia thumbnail route trace */}
+                {activity.route && activity.route.length >= 2 && (
+                  <View style={styles.miniMapCol}>
+                    <AnimatedTrace
+                      route={activity.route}
+                      width={80}
+                      height={80}
+                      color={activity.type === 'RUN' ? '#10B981' : '#3B82F6'}
+                      isStatic={true}
+                    />
                   </View>
                 )}
-                <View style={[styles.syncPill, activity.isSynced ? styles.syncPillSynced : styles.syncPillPending]}>
-                  <Feather
-                    name={activity.isSynced ? 'check' : 'cloud-off'}
-                    size={10}
-                    color={activity.isSynced ? '#10B981' : '#D97706'}
-                    style={styles.pillIcon}
-                  />
-                  <Text style={[styles.syncPillText, activity.isSynced ? styles.syncPillTextSynced : styles.syncPillTextPending]}>
-                    {activity.isSynced ? 'Backed up' : 'Local only'}
-                  </Text>
-                </View>
               </View>
             </View>
           ))
@@ -641,6 +660,26 @@ const styles = StyleSheet.create({
   },
   syncPillTextPending: {
     color: '#D97706',
+  },
+  historyCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  historyLeftCol: {
+    flex: 1,
+  },
+  miniMapCol: {
+    width: 80,
+    height: 80,
+    marginLeft: 12,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

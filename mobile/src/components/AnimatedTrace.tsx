@@ -8,15 +8,28 @@ interface AnimatedTraceProps {
   width?: number;
   height?: number;
   color?: string;
+  duration?: number;
+  isStatic?: boolean;
 }
 
-export default function AnimatedTrace({ route, width = 200, height = 150, color = '#10B981' }: AnimatedTraceProps) {
+export default function AnimatedTrace({
+  route,
+  width = 200,
+  height = 150,
+  color = '#10B981',
+  duration = 2500,
+  isStatic = false,
+}: AnimatedTraceProps) {
   // Use React state and requestAnimationFrame for highly compatible animation rendering
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(isStatic ? 1 : 0);
 
   useEffect(() => {
+    if (isStatic) {
+      setProgress(1);
+      return;
+    }
+
     let startTime: number | null = null;
-    const duration = 2500; // 2.5 seconds drawing animation
     let animationFrameId: number;
 
     const animate = (timestamp: number) => {
@@ -35,9 +48,11 @@ export default function AnimatedTrace({ route, width = 200, height = 150, color 
     animationFrameId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
-  }, [route]);
+  }, [route, duration, isStatic]);
 
   if (route.length < 2) {
     return <View style={{ width, height }} />;

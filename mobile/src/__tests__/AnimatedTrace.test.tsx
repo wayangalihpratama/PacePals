@@ -28,7 +28,7 @@ describe('AnimatedTrace Skia Component', () => {
   ];
 
   it('renders Skia Canvas and path overlay correctly when route exists', () => {
-    const { getByTestId } = render(<AnimatedTrace route={mockRoute} />);
+    const { getByTestId } = render(<AnimatedTrace route={mockRoute} isStatic={true} />);
     expect(getByTestId('skia-canvas')).toBeTruthy();
   });
 

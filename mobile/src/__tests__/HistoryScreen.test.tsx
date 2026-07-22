@@ -3,6 +3,15 @@ import { render } from '@testing-library/react-native';
 import HistoryScreen from '../screens/HistoryScreen';
 import { Activity } from '../types';
 
+// Mock AnimatedTrace to prevent importing native Skia packages in this test suite
+jest.mock('../components', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    AnimatedTrace: () => <View testID="mock-animated-trace" />,
+  };
+});
+
 describe('HistoryScreen Component', () => {
   const mockActivities: Activity[] = [
     {
