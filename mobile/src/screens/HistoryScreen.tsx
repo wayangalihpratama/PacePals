@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
   StyleSheet, Text, View, ScrollView, SafeAreaView,
-  TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator,
+  TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator, Platform
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Activity } from '../types';
 import { loginUser, registerUser, syncActivities } from '../services/syncService';
 import { formatDistance, formatDuration, formatPace } from '../utils/formatters';
@@ -27,6 +28,7 @@ export default function HistoryScreen({
   const [syncing, setSyncing] = useState(false);
   const [lastSyncCount, setLastSyncCount] = useState<number | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [inputFocused, setInputFocused] = useState<'email' | 'password' | null>(null);
 
   const handleAuth = async () => {
     if (!email || !password) return;
@@ -81,8 +83,8 @@ export default function HistoryScreen({
 
   const syncStatusLabel = () => {
     if (lastSyncCount === null) return null;
-    if (lastSyncCount === 0) return '✓ Everything is up to date';
-    return `✓ ${lastSyncCount} workout${lastSyncCount === 1 ? '' : 's'} backed up`;
+    if (lastSyncCount === 0) return 'Everything is up to date';
+    return `${lastSyncCount} workout${lastSyncCount === 1 ? '' : 's'} backed up`;
   };
 
   return (
@@ -98,10 +100,16 @@ export default function HistoryScreen({
           onPress={() => handleSync()}
           disabled={syncing}
           accessibilityLabel="Sync workouts to cloud"
+          activeOpacity={0.8}
         >
-          {syncing
-            ? <ActivityIndicator size="small" color="#fff" />
-            : <Text style={styles.syncBtnText}>↑ Sync</Text>}
+          {syncing ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <View style={styles.syncBtnContent}>
+              <Feather name="refresh-cw" size={12} color="#FFFFFF" style={styles.syncBtnIcon} />
+              <Text style={styles.syncBtnText}>Sync</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -122,15 +130,18 @@ export default function HistoryScreen({
               <Text style={styles.syncBannerSub}>Tap to sync to cloud</Text>
             </View>
           </View>
-          {syncing
-            ? <ActivityIndicator size="small" color="#5CD2A1" />
-            : <Text style={styles.syncBannerArrow}>›</Text>}
+          {syncing ? (
+            <ActivityIndicator size="small" color="#10B981" />
+          ) : (
+            <Feather name="chevron-right" size={16} color="#10B981" />
+          )}
         </TouchableOpacity>
       )}
 
       {/* ── Sync Success Status ── */}
       {syncStatusLabel() !== null && (
         <View style={styles.syncSuccessBar}>
+          <Feather name="check-circle" size={14} color="#10B981" style={styles.successIcon} />
           <Text style={styles.syncSuccessText}>{syncStatusLabel()}</Text>
         </View>
       )}
@@ -144,7 +155,7 @@ export default function HistoryScreen({
 
             <View style={styles.modalIconRow}>
               <View style={styles.modalIcon}>
-                <Text style={styles.modalIconEmoji}>☁</Text>
+                <Feather name="cloud" size={24} color="#10B981" />
               </View>
             </View>
 
@@ -158,38 +169,46 @@ export default function HistoryScreen({
             </Text>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, inputFocused === 'email' && styles.inputActive]}
               placeholder="Email address"
               placeholderTextColor="#9CA3AF"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
+              onFocus={() => setInputFocused('email')}
+              onBlur={() => setInputFocused(null)}
             />
             <TextInput
-              style={styles.input}
+              style={[styles.input, inputFocused === 'password' && styles.inputActive]}
               placeholder="Password"
               placeholderTextColor="#9CA3AF"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
+              onFocus={() => setInputFocused('password')}
+              onBlur={() => setInputFocused(null)}
             />
 
             <TouchableOpacity
               style={[styles.modalPrimaryBtn, authLoading && { opacity: 0.7 }]}
               onPress={handleAuth}
               disabled={authLoading}
+              activeOpacity={0.8}
             >
-              {authLoading
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={styles.modalPrimaryBtnText}>
-                    {authMode === 'login' ? 'Sign In & Sync' : 'Register & Sync'}
-                  </Text>}
+              {authLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.modalPrimaryBtnText}>
+                  {authMode === 'login' ? 'Sign In & Sync' : 'Register & Sync'}
+                </Text>
+              )}
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.modalToggleBtn}
               onPress={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+              activeOpacity={0.7}
             >
               <Text style={styles.modalToggleText}>
                 {authMode === 'login' ? 'No account? ' : 'Have an account? '}
@@ -199,7 +218,7 @@ export default function HistoryScreen({
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => setShowAuthModal(false)}>
+            <TouchableOpacity onPress={() => setShowAuthModal(false)} activeOpacity={0.7}>
               <Text style={styles.modalCancelText}>Maybe later</Text>
             </TouchableOpacity>
           </View>
@@ -210,7 +229,7 @@ export default function HistoryScreen({
       <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {activitiesList.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>🏃</Text>
+            <Feather name="calendar" size={32} color="#9CA3AF" style={styles.emptyIcon} />
             <Text style={styles.emptyText}>No workouts recorded yet.</Text>
             <Text style={styles.emptyTextSub}>Start a workout and it'll appear here.</Text>
           </View>
@@ -219,7 +238,11 @@ export default function HistoryScreen({
             <View key={activity.id} style={styles.historyItem}>
               <View style={styles.historyHeader}>
                 <View style={styles.historyTypeRow}>
-                  <View style={styles.activityDot} />
+                  <Feather
+                    name={activity.type === 'RUN' ? 'zap' : 'wind'}
+                    size={14}
+                    color={activity.type === 'RUN' ? '#10B981' : '#3B82F6'}
+                  />
                   <Text style={styles.historyType}>{activity.type}</Text>
                 </View>
                 <Text style={styles.historyDate}>
@@ -250,12 +273,19 @@ export default function HistoryScreen({
               <View style={styles.badgeRow}>
                 {activity.route && activity.route.length > 0 && (
                   <View style={styles.gpsPill}>
-                    <Text style={styles.gpsPillText}>📍 GPS</Text>
+                    <Feather name="map-pin" size={10} color="#4B5563" style={styles.pillIcon} />
+                    <Text style={styles.gpsPillText}>GPS</Text>
                   </View>
                 )}
                 <View style={[styles.syncPill, activity.isSynced ? styles.syncPillSynced : styles.syncPillPending]}>
+                  <Feather
+                    name={activity.isSynced ? 'check' : 'cloud-off'}
+                    size={10}
+                    color={activity.isSynced ? '#10B981' : '#D97706'}
+                    style={styles.pillIcon}
+                  />
                   <Text style={[styles.syncPillText, activity.isSynced ? styles.syncPillTextSynced : styles.syncPillTextPending]}>
-                    {activity.isSynced ? '☁ Backed up' : '○ Local only'}
+                    {activity.isSynced ? 'Backed up' : 'Local only'}
                   </Text>
                 </View>
               </View>
@@ -270,10 +300,10 @@ export default function HistoryScreen({
 const styles = StyleSheet.create({
   screenWrapper: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F9FAFB',
   },
   header: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 12,
     flexDirection: 'row',
@@ -281,30 +311,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
-    color: '#1A1C1E',
+    color: '#111827',
     letterSpacing: -0.5,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: '#8A8F98',
+    fontSize: 13,
+    color: '#6B7280',
     marginTop: 2,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   syncBtn: {
-    backgroundColor: '#1A1C1E',
-    paddingHorizontal: 18,
+    backgroundColor: '#111827',
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 22,
-    minWidth: 76,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  syncBtnContent: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
-  syncBtnDisabled: { opacity: 0.45 },
+  syncBtnIcon: {
+    marginRight: 6,
+  },
+  syncBtnDisabled: { opacity: 0.5 },
   syncBtnText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: 12,
     letterSpacing: 0.2,
   },
 
@@ -312,12 +349,12 @@ const styles = StyleSheet.create({
   syncBanner: {
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: '#F0FBF7',
+    backgroundColor: '#ECFDF5',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#C8EFE0',
+    borderColor: '#D1FAE5',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -325,65 +362,63 @@ const styles = StyleSheet.create({
   syncBannerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   syncBannerDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#F59E0B',
   },
   syncBannerTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#1A1C1E',
+    color: '#111827',
   },
   syncBannerSub: {
-    fontSize: 12,
-    color: '#8A8F98',
-    fontWeight: '500',
-    marginTop: 1,
-  },
-  syncBannerArrow: {
-    fontSize: 22,
-    color: '#5CD2A1',
+    fontSize: 11,
+    color: '#4B5563',
     fontWeight: '600',
+    marginTop: 1,
   },
 
   // Sync success bar
   syncSuccessBar: {
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: '#F0FBF7',
-    borderRadius: 12,
+    backgroundColor: '#ECFDF5',
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#C8EFE0',
+    borderColor: '#D1FAE5',
+  },
+  successIcon: {
+    marginRight: 6,
   },
   syncSuccessText: {
-    fontSize: 13,
-    color: '#22A06B',
+    fontSize: 12,
+    color: '#10B981',
     fontWeight: '700',
   },
 
   // Modal
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    padding: 28,
-    paddingBottom: 44,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 24,
   },
   dragHandle: {
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: 2,
     backgroundColor: '#E5E7EB',
@@ -392,77 +427,77 @@ const styles = StyleSheet.create({
   },
   modalIconRow: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   modalIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#F0FBF7',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#ECFDF5',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalIconEmoji: {
-    fontSize: 26,
-  },
   modalTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
-    color: '#1A1C1E',
+    color: '#111827',
     textAlign: 'center',
     marginBottom: 6,
   },
   modalSubtitle: {
-    fontSize: 14,
-    color: '#8A8F98',
+    fontSize: 13,
+    color: '#6B7280',
     textAlign: 'center',
-    fontWeight: '500',
-    marginBottom: 24,
-    lineHeight: 20,
+    fontWeight: '600',
+    marginBottom: 20,
+    lineHeight: 18,
   },
   input: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#E5E7EB',
     borderRadius: 14,
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-    color: '#1A1C1E',
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#111827',
     marginBottom: 12,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: '#F9FAFB',
+  },
+  inputActive: {
+    borderColor: '#111827',
+    backgroundColor: '#FFFFFF',
   },
   modalPrimaryBtn: {
-    backgroundColor: '#1A1C1E',
+    backgroundColor: '#111827',
     borderRadius: 16,
-    paddingVertical: 16,
+    paddingVertical: 14,
     alignItems: 'center',
     marginTop: 4,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   modalPrimaryBtnText: {
-    color: '#fff',
-    fontWeight: '800',
-    fontSize: 16,
-    letterSpacing: 0.2,
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 14,
   },
   modalToggleBtn: {
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   modalToggleText: {
-    fontSize: 14,
-    color: '#8A8F98',
-    fontWeight: '500',
+    fontSize: 13,
+    color: '#6B7280',
+    fontWeight: '600',
   },
   modalToggleLink: {
-    color: '#5CD2A1',
+    color: '#10B981',
     fontWeight: '700',
   },
   modalCancelText: {
     textAlign: 'center',
-    color: '#B0B7C3',
-    fontSize: 13,
-    fontWeight: '500',
+    color: '#9CA3AF',
+    fontSize: 12,
+    fontWeight: '600',
   },
 
   // List
@@ -470,83 +505,76 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 4,
-    paddingBottom: 32,
+    paddingBottom: 24,
   },
   emptyContainer: {
-    padding: 40,
+    padding: 36,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#F0F2F5',
-    marginTop: 20,
+    borderColor: '#F3F4F6',
+    marginTop: 16,
   },
-  emptyEmoji: {
-    fontSize: 36,
+  emptyIcon: {
     marginBottom: 12,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#60656E',
-    marginBottom: 6,
+    color: '#4B5563',
+    marginBottom: 4,
   },
   emptyTextSub: {
-    fontSize: 13,
-    color: '#8A8F98',
-    fontWeight: '500',
+    fontSize: 12,
+    color: '#9CA3AF',
+    fontWeight: '600',
     textAlign: 'center',
   },
   historyItem: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F0F2F5',
+    borderColor: '#F3F4F6',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.02,
+    shadowRadius: 10,
     elevation: 2,
   },
   historyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   historyTypeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  activityDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#5CD2A1',
+    gap: 6,
   },
   historyType: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#1A1C1E',
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#111827',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.5,
   },
   historyDate: {
-    fontSize: 12,
-    color: '#B0B7C3',
+    fontSize: 11,
+    color: '#9CA3AF',
     fontWeight: '600',
   },
   historyStats: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 14,
-    paddingBottom: 14,
+    marginBottom: 12,
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F6F8',
+    borderBottomColor: '#F3F4F6',
   },
   statItem: {
     flex: 1,
@@ -554,18 +582,18 @@ const styles = StyleSheet.create({
   },
   statDivider: {
     width: 1,
-    height: 32,
-    backgroundColor: '#F0F2F5',
+    height: 28,
+    backgroundColor: '#F3F4F6',
   },
   historyStatVal: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800',
-    color: '#1A1C1E',
+    color: '#111827',
     letterSpacing: -0.3,
   },
   historyStatLabel: {
-    fontSize: 11,
-    color: '#B0B7C3',
+    fontSize: 10,
+    color: '#9CA3AF',
     fontWeight: '600',
     textTransform: 'lowercase',
     marginTop: 2,
@@ -577,34 +605,42 @@ const styles = StyleSheet.create({
   },
   gpsPill: {
     backgroundColor: '#F3F4F6',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pillIcon: {
+    marginRight: 4,
   },
   gpsPillText: {
-    fontSize: 11,
-    color: '#60656E',
+    fontSize: 10,
+    color: '#4B5563',
     fontWeight: '600',
   },
   syncPill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   syncPillSynced: {
-    backgroundColor: '#F0FBF7',
+    backgroundColor: '#ECFDF5',
   },
   syncPillPending: {
-    backgroundColor: '#FEF9EC',
+    backgroundColor: '#FFFBEB',
   },
   syncPillText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
   syncPillTextSynced: {
-    color: '#22A06B',
+    color: '#10B981',
   },
   syncPillTextPending: {
     color: '#D97706',
   },
 });
+

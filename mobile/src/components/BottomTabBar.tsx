@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Platform } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 export type TabType = 'HOME' | 'HISTORY' | 'SHARE';
 
@@ -9,10 +10,10 @@ interface BottomTabBarProps {
 }
 
 export default function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarProps) {
-  const tabs: { type: TabType; label: string; icon: string }[] = [
-    { type: 'HOME', label: 'Tracker', icon: '⊕' }, // clean target-style tracker symbol
-    { type: 'HISTORY', label: 'History', icon: '▤' }, // list-style history symbol
-    { type: 'SHARE', label: 'Canvas', icon: '⧇' }, // canvas-style picture frame symbol
+  const tabs: { type: TabType; label: string; icon: keyof typeof Feather.glyphMap }[] = [
+    { type: 'HOME', label: 'Tracker', icon: 'map' },
+    { type: 'HISTORY', label: 'History', icon: 'clock' },
+    { type: 'SHARE', label: 'Canvas', icon: 'image' },
   ];
 
   return (
@@ -24,9 +25,14 @@ export default function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarPr
             key={tab.type}
             style={styles.tabButton}
             onPress={() => setActiveTab(tab.type)}
-            activeOpacity={0.8}
+            activeOpacity={0.7}
           >
-            <Text style={[styles.icon, isActive && styles.iconActive]}>{tab.icon}</Text>
+            <Feather
+              name={tab.icon}
+              size={22}
+              color={isActive ? '#111827' : '#9CA3AF'}
+              style={styles.icon}
+            />
             <Text style={[styles.label, isActive && styles.labelActive]}>{tab.label}</Text>
           </TouchableOpacity>
         );
@@ -39,17 +45,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1.5,
-    borderTopColor: '#F5F6F8',
-    paddingVertical: 12,
-    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    paddingVertical: 14,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 18,
     justifyContent: 'space-around',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.02,
-    shadowRadius: 16,
-    elevation: 10,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.03,
+    shadowRadius: 12,
+    elevation: 8,
   },
   tabButton: {
     alignItems: 'center',
@@ -57,24 +63,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   icon: {
-    fontSize: 22,
-    color: '#B0B7C3',
-    marginBottom: 4,
-    fontWeight: '400',
-  },
-  iconActive: {
-    color: '#1A1C1E',
-    fontWeight: '700',
+    marginBottom: 6,
   },
   label: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#B0B7C3',
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#9CA3AF',
     textTransform: 'uppercase',
-    letterSpacing: 0.3,
+    letterSpacing: 0.8,
   },
   labelActive: {
-    color: '#1A1C1E',
-    fontWeight: '800',
+    color: '#111827',
+    fontWeight: '700',
   },
 });
+

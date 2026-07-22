@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image, Alert, ScrollView, SafeAreaView } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Activity } from '../types';
@@ -79,11 +80,19 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                     key={activity.id}
                     style={[styles.selectorItem, isSelected && styles.selectorItemActive]}
                     onPress={() => setSelectedActivity(activity)}
-                    activeOpacity={0.85}
+                    activeOpacity={0.8}
                   >
-                    <Text style={[styles.selectorType, isSelected && styles.selectorTextActive]}>
-                      {activity.type}
-                    </Text>
+                    <View style={styles.selectorHeaderRow}>
+                      <Feather
+                        name={activity.type === 'RUN' ? 'zap' : 'wind'}
+                        size={12}
+                        color={isSelected ? '#FFFFFF' : (activity.type === 'RUN' ? '#10B981' : '#3B82F6')}
+                        style={styles.selectorIcon}
+                      />
+                      <Text style={[styles.selectorType, isSelected && styles.selectorTextActive]}>
+                        {activity.type}
+                      </Text>
+                    </View>
                     <Text style={[styles.selectorDetails, isSelected && styles.selectorDetailsActive]}>
                       {formatDistance(activity.distance)} km
                     </Text>
@@ -94,6 +103,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
           </View>
         ) : (
           <View style={styles.emptySelector}>
+            <Feather name="activity" size={24} color="#9CA3AF" style={styles.emptySelectorIcon} />
             <Text style={styles.emptyText}>No activities recorded yet to generate canvas.</Text>
           </View>
         )}
@@ -105,8 +115,11 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             <Image source={{ uri: backgroundImageUri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
           ) : (
             <View style={[StyleSheet.absoluteFillObject, styles.canvasBackgroundFallback]}>
-              <Text style={styles.bgIcon}>⧇</Text>
-              <Text style={styles.bgText}>[ Tap Select Photo to add background ]</Text>
+              <View style={styles.fallbackOutline}>
+                <Feather name="image" size={32} color="#9CA3AF" style={styles.fallbackIcon} />
+                <Text style={styles.fallbackTitle}>Create Your Canvas</Text>
+                <Text style={styles.fallbackSubtitle}>Tap Select Photo below to add a beautiful background image.</Text>
+              </View>
             </View>
           )}
 
@@ -145,10 +158,13 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
 
         {/* Share Actions */}
         <View style={styles.actionsContainer}>
-          <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto} activeOpacity={0.85}>
-            <Text style={styles.secondaryBtnText}>⊕ Select Photo</Text>
+          <TouchableOpacity style={styles.secondaryBtn} onPress={handleSelectPhoto} activeOpacity={0.8}>
+            <Feather name="image" size={16} color="#4B5563" style={styles.btnIcon} />
+            <Text style={styles.secondaryBtnText}>Select Photo</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleShare} activeOpacity={0.85}>
+
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleShare} activeOpacity={0.8}>
+            <Feather name="share-2" size={16} color="#FFFFFF" style={styles.btnIcon} />
             <Text style={styles.primaryBtnText}>Export Canvas</Text>
           </TouchableOpacity>
         </View>
@@ -160,7 +176,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
 const styles = StyleSheet.create({
   screenWrapper: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F9FAFB',
   },
   header: {
     paddingHorizontal: 20,
@@ -168,16 +184,16 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
-    color: '#1A1C1E',
+    color: '#111827',
     letterSpacing: -0.5,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: '#8A8F98',
+    fontSize: 13,
+    color: '#6B7280',
     marginTop: 2,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   container: {
     flex: 1,
@@ -185,17 +201,17 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 4,
-    paddingBottom: 32,
+    paddingBottom: 24,
   },
   selectorContainer: {
-    marginBottom: 20,
+    marginBottom: 18,
   },
   label: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#B0B7C3',
+    color: '#9CA3AF',
     textTransform: 'uppercase',
-    marginBottom: 10,
+    marginBottom: 8,
     letterSpacing: 0.5,
   },
   horizontalScroll: {
@@ -204,12 +220,13 @@ const styles = StyleSheet.create({
   selectorItem: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#F0F2F5',
+    borderColor: '#F3F4F6',
     borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     marginRight: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.02,
@@ -217,172 +234,203 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   selectorItemActive: {
-    backgroundColor: '#1A1C1E',
-    borderColor: '#1A1C1E',
+    backgroundColor: '#111827',
+    borderColor: '#111827',
+  },
+  selectorHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  selectorIcon: {
+    marginRight: 4,
   },
   selectorType: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#60656E',
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#4B5563',
     textTransform: 'uppercase',
   },
   selectorDetails: {
-    fontSize: 12,
-    color: '#B0B7C3',
+    fontSize: 11,
+    color: '#9CA3AF',
     fontWeight: '600',
-    marginTop: 2,
   },
   selectorTextActive: {
     color: '#FFFFFF',
   },
   selectorDetailsActive: {
-    color: '#8A8F98',
+    color: '#9CA3AF',
   },
   emptySelector: {
-    padding: 24,
+    padding: 20,
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#F0F2F5',
-    marginBottom: 20,
+    borderColor: '#F3F4F6',
+    marginBottom: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptySelectorIcon: {
+    marginBottom: 6,
   },
   emptyText: {
-    color: '#8A8F98',
-    fontSize: 13,
+    color: '#9CA3AF',
+    fontSize: 12,
     textAlign: 'center',
     fontWeight: '600',
   },
   previewCanvas: {
     height: 400,
-    borderRadius: 28,
+    borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
-    borderColor: '#F0F2F5',
-    marginBottom: 24,
-    backgroundColor: '#FAF9F6',
+    borderColor: '#F3F4F6',
+    marginBottom: 20,
+    backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
+    shadowOpacity: 0.02,
+    shadowRadius: 10,
     elevation: 3,
   },
   canvasBackgroundFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F5F6F8',
+    backgroundColor: '#F9FAFB',
+    padding: 24,
   },
-  bgIcon: {
-    fontSize: 36,
-    marginBottom: 12,
+  fallbackOutline: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#D1D5DB',
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    height: '100%',
   },
-  bgText: {
-    fontSize: 13,
-    color: '#B0B7C3',
+  fallbackIcon: {
+    marginBottom: 10,
+  },
+  fallbackTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#374151',
+    marginBottom: 4,
+  },
+  fallbackSubtitle: {
+    fontSize: 11,
+    color: '#6B7280',
     fontWeight: '600',
+    textAlign: 'center',
+    lineHeight: 16,
   },
   overlayContainer: {
     position: 'absolute',
-    bottom: 24,
-    left: 24,
-    right: 24,
-    borderRadius: 24,
-    padding: 18,
+    bottom: 20,
+    left: 20,
+    right: 20,
+    borderRadius: 20,
+    padding: 16,
   },
   glassCard: {
     position: 'absolute',
-    bottom: 24,
-    left: 32,
-    right: 32,
-    borderRadius: 20,
-    padding: 14,
+    bottom: 20,
+    left: 24,
+    right: 24,
+    borderRadius: 16,
+    padding: 12,
     borderWidth: 1,
   },
   glassCardFallback: {
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderColor: 'rgba(255, 255, 255, 0.5)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
     elevation: 4,
   },
   glassCardOverImage: {
-    backgroundColor: 'rgba(0, 0, 0, 0.28)', // Very thin black backing to keep the photo dominant
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
   },
   textDark: {
-    color: '#1A1C1E',
+    color: '#111827',
   },
   textLightWhite: {
     color: 'rgba(255, 255, 255, 0.7)',
   },
   textLightDark: {
-    color: '#8A8F98',
+    color: '#6B7280',
   },
   dividerDark: {
-    backgroundColor: '#F0F2F5',
+    backgroundColor: '#F3F4F6',
   },
   brandWatermarkDark: {
-    borderTopColor: '#F0F2F5',
+    borderTopColor: '#F3F4F6',
   },
   textWhite: {
     color: '#FFFFFF',
   },
   dividerWhite: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   brandWatermarkWhite: {
-    borderTopColor: 'rgba(255, 255, 255, 0.25)',
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
   },
   gpsLineContainer: {
     height: 100,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   metricsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   metricItem: {
     flex: 1,
     alignItems: 'center',
   },
   metricVal: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
-    color: '#1A1C1E',
+    color: '#111827',
     letterSpacing: -0.3,
   },
   metricLabel: {
-    fontSize: 11,
-    color: '#B0B7C3',
+    fontSize: 10,
+    color: '#9CA3AF',
     fontWeight: '600',
     textTransform: 'lowercase',
     marginTop: 2,
   },
   divider: {
     width: 1,
-    height: 28,
-    backgroundColor: '#F0F2F5',
+    height: 24,
+    backgroundColor: '#F3F4F6',
   },
   brandWatermark: {
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#F5F6F8',
-    paddingTop: 10,
+    borderTopColor: '#F3F4F6',
+    paddingTop: 8,
   },
   watermarkText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
-    color: '#1A1C1E',
-    letterSpacing: 0.4,
+    color: '#111827',
+    letterSpacing: 0.5,
   },
   actionsContainer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   secondaryBtn: {
     flex: 1,
@@ -390,31 +438,37 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
     borderRadius: 16,
-    paddingVertical: 16,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  btnIcon: {
+    marginRight: 6,
   },
   secondaryBtnText: {
-    color: '#60656E',
+    color: '#4B5563',
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 14,
   },
   primaryBtn: {
-    flex: 1.3,
-    backgroundColor: '#1A1C1E',
+    flex: 1.2,
+    backgroundColor: '#111827',
     borderRadius: 16,
-    paddingVertical: 16,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 3,
   },
   primaryBtnText: {
     color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 15,
+    fontWeight: '700',
+    fontSize: 14,
   },
 });
+
