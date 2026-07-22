@@ -71,12 +71,12 @@ describe('ShareScreen Component', () => {
   it('renders selector and default preview text when no photo picked', () => {
     const { getByText } = render(<ShareScreen activitiesList={mockActivities} />);
     expect(getByText('Select Activity to Overlay:')).toBeTruthy();
-    expect(getByText('[ Tap Select Photo to add background ]')).toBeTruthy();
+    expect(getByText('Tap Select Photo below to add a beautiful background image.')).toBeTruthy();
   });
 
   it('calls ImagePicker when clicking Select Photo', async () => {
     const { getByText } = render(<ShareScreen activitiesList={mockActivities} />);
-    const selectBtn = getByText('⊕ Select Photo');
+    const selectBtn = getByText('Select Photo');
 
     fireEvent.press(selectBtn);
 

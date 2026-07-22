@@ -17,6 +17,16 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   );
   const [backgroundImageUri, setBackgroundImageUri] = useState<string | null>(null);
 
+  // Visibility Toggles
+  const [showRoute, setShowRoute] = useState(true);
+  const [showStats, setShowStats] = useState(true);
+  const [showWatermark, setShowWatermark] = useState(true);
+
+  // Position, Theme, and Route Color Toggles
+  const [overlayPosition, setOverlayPosition] = useState<'BOTTOM' | 'TOP' | 'CENTER'>('BOTTOM');
+  const [overlayTheme, setOverlayTheme] = useState<'CLASSIC' | 'DARK' | 'MINT' | 'SUNSET'>('CLASSIC');
+  const [routeColor, setRouteColor] = useState<string>('#10B981');
+
   const viewShotRef = useRef<ViewShot>(null);
 
   const handleSelectPhoto = async () => {
@@ -58,6 +68,66 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
       Alert.alert('Export Failed', 'Unable to compile the Story canvas overlay card.');
     }
   };
+
+  // Helper dynamic style generators
+  const getGlassCardStyles = () => {
+    let themeStyle = {};
+    if (overlayTheme === 'CLASSIC') {
+      themeStyle = {
+        backgroundColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF',
+        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.4)' : '#F3F4F6',
+      };
+    } else if (overlayTheme === 'DARK') {
+      themeStyle = {
+        backgroundColor: backgroundImageUri ? 'rgba(17, 24, 39, 0.85)' : '#111827',
+        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.1)' : '#1F2937',
+      };
+    } else if (overlayTheme === 'MINT') {
+      themeStyle = {
+        backgroundColor: backgroundImageUri ? 'rgba(16, 185, 129, 0.85)' : '#10B981',
+        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.2)' : '#059669',
+      };
+    } else if (overlayTheme === 'SUNSET') {
+      themeStyle = {
+        backgroundColor: backgroundImageUri ? 'rgba(245, 158, 11, 0.85)' : '#F59E0B',
+        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.2)' : '#D97706',
+      };
+    }
+
+    let positionStyle = {};
+    if (overlayPosition === 'BOTTOM') {
+      positionStyle = { bottom: 20 };
+    } else if (overlayPosition === 'TOP') {
+      positionStyle = { top: 20 };
+    } else if (overlayPosition === 'CENTER') {
+      positionStyle = { top: 110 }; // Center overlay in a 400px height box
+    }
+
+    return [styles.glassCard, themeStyle, positionStyle];
+  };
+
+  const getTextColorStyle = () => {
+    return overlayTheme === 'CLASSIC' ? styles.textDark : styles.textWhite;
+  };
+
+  const getTextMutedColorStyle = () => {
+    return overlayTheme === 'CLASSIC' ? styles.textLightDark : styles.textLightWhite;
+  };
+
+  const getDividerColorStyle = () => {
+    return overlayTheme === 'CLASSIC' ? styles.dividerDark : styles.dividerWhite;
+  };
+
+  const getWatermarkBorderColorStyle = () => {
+    return overlayTheme === 'CLASSIC' ? styles.brandWatermarkDark : styles.brandWatermarkWhite;
+  };
+
+  const routeColors = [
+    { value: '#10B981', name: 'Emerald' },
+    { value: '#3B82F6', name: 'Cobalt' },
+    { value: '#EF4444', name: 'Coral' },
+    { value: '#F59E0B', name: 'Gold' },
+  ];
 
   return (
     <SafeAreaView style={styles.screenWrapper}>
@@ -123,38 +193,147 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             </View>
           )}
 
-          {/* Floating Glass Overlay Layer (Subtle, compact transparency container) */}
-          {selectedActivity && (
-            <View style={[styles.glassCard, backgroundImageUri ? styles.glassCardOverImage : styles.glassCardFallback]}>
+          {/* Floating Glass Overlay Layer */}
+          {selectedActivity && (showRoute || showStats || showWatermark) && (
+            <View style={getGlassCardStyles()}>
               {/* GPS Vector Line Rendering via Skia */}
-              <View style={styles.gpsLineContainer}>
-                <AnimatedTrace route={selectedActivity.route} width={180} height={100} />
-              </View>
+              {showRoute && (
+                <View style={styles.gpsLineContainer}>
+                  <AnimatedTrace route={selectedActivity.route} width={180} height={100} color={routeColor} />
+                </View>
+              )}
 
               {/* Metrics */}
-              <View style={styles.metricsContainer}>
-                <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, backgroundImageUri ? styles.textWhite : styles.textDark]}>
-                    {formatDistance(selectedActivity.distance)}
-                  </Text>
-                  <Text style={[styles.metricLabel, backgroundImageUri ? styles.textLightWhite : styles.textLightDark]}>km</Text>
+              {showStats && (
+                <View style={styles.metricsContainer}>
+                  <View style={styles.metricItem}>
+                    <Text style={[styles.metricVal, getTextColorStyle()]}>
+                      {formatDistance(selectedActivity.distance)}
+                    </Text>
+                    <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>km</Text>
+                  </View>
+                  <View style={[styles.divider, getDividerColorStyle()]} />
+                  <View style={styles.metricItem}>
+                    <Text style={[styles.metricVal, getTextColorStyle()]}>
+                      {formatPace(selectedActivity.avgPace)}
+                    </Text>
+                    <Text style={[styles.metricLabel, getTextMutedColorStyle()]}>/km pace</Text>
+                  </View>
                 </View>
-                <View style={[styles.divider, backgroundImageUri ? styles.dividerWhite : styles.dividerDark]} />
-                <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, backgroundImageUri ? styles.textWhite : styles.textDark]}>
-                    {formatPace(selectedActivity.avgPace)}
-                  </Text>
-                  <Text style={[styles.metricLabel, backgroundImageUri ? styles.textLightWhite : styles.textLightDark]}>/km pace</Text>
-                </View>
-              </View>
+              )}
 
               {/* Watermark Branding */}
-              <View style={[styles.brandWatermark, backgroundImageUri ? styles.brandWatermarkWhite : styles.brandWatermarkDark]}>
-                <Text style={[styles.watermarkText, backgroundImageUri ? styles.textWhite : styles.textDark]}>👟 PacePals</Text>
-              </View>
+              {showWatermark && (
+                <View style={[
+                  styles.brandWatermark,
+                  getWatermarkBorderColorStyle(),
+                  !showStats && { borderTopWidth: 0, paddingTop: 0 }
+                ]}>
+                  <Text style={[styles.watermarkText, getTextColorStyle()]}>👟 PacePals</Text>
+                </View>
+              )}
             </View>
           )}
         </ViewShot>
+
+        {/* Customization Control Panel */}
+        {selectedActivity && (
+          <View style={styles.customizerCard}>
+            {/* 1. Visibility Toggles */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Display Elements:</Text>
+              <View style={styles.pillRow}>
+                <TouchableOpacity
+                  style={[styles.customPill, showRoute && styles.customPillActive]}
+                  onPress={() => setShowRoute(!showRoute)}
+                  activeOpacity={0.7}
+                >
+                  <Feather name="map" size={12} color={showRoute ? '#FFFFFF' : '#4B5563'} style={styles.pillIconLeft} />
+                  <Text style={[styles.customPillText, showRoute && styles.customPillTextActive]}>Route</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.customPill, showStats && styles.customPillActive]}
+                  onPress={() => setShowStats(!showStats)}
+                  activeOpacity={0.7}
+                >
+                  <Feather name="bar-chart-2" size={12} color={showStats ? '#FFFFFF' : '#4B5563'} style={styles.pillIconLeft} />
+                  <Text style={[styles.customPillText, showStats && styles.customPillTextActive]}>Stats</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.customPill, showWatermark && styles.customPillActive]}
+                  onPress={() => setShowWatermark(!showWatermark)}
+                  activeOpacity={0.7}
+                >
+                  <Feather name="award" size={12} color={showWatermark ? '#FFFFFF' : '#4B5563'} style={styles.pillIconLeft} />
+                  <Text style={[styles.customPillText, showWatermark && styles.customPillTextActive]}>Watermark</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* 2. Glass Themes */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Overlay Style:</Text>
+              <View style={styles.pillRow}>
+                {(['CLASSIC', 'DARK', 'MINT', 'SUNSET'] as const).map((t) => (
+                  <TouchableOpacity
+                    key={t}
+                    style={[styles.customPill, overlayTheme === t && styles.customPillActive]}
+                    onPress={() => setOverlayTheme(t)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.customPillText, overlayTheme === t && styles.customPillTextActive]}>
+                      {t.toLowerCase()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* 3. Positioning */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Card Placement:</Text>
+              <View style={styles.pillRow}>
+                {(['BOTTOM', 'CENTER', 'TOP'] as const).map((pos) => (
+                  <TouchableOpacity
+                    key={pos}
+                    style={[styles.customPill, overlayPosition === pos && styles.customPillActive]}
+                    onPress={() => setOverlayPosition(pos)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.customPillText, overlayPosition === pos && styles.customPillTextActive]}>
+                      {pos.toLowerCase()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* 4. Route Colors */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Route Line Color:</Text>
+              <View style={styles.colorPillRow}>
+                {routeColors.map((colorObj) => {
+                  const isSelected = routeColor === colorObj.value;
+                  return (
+                    <TouchableOpacity
+                      key={colorObj.value}
+                      style={[
+                        styles.colorDot,
+                        { backgroundColor: colorObj.value },
+                        isSelected && styles.colorDotSelected
+                      ]}
+                      onPress={() => setRouteColor(colorObj.value)}
+                      activeOpacity={0.7}
+                      accessibilityLabel={`Select route color ${colorObj.name}`}
+                    />
+                  );
+                })}
+              </View>
+            </View>
+          </View>
+        )}
 
         {/* Share Actions */}
         <View style={styles.actionsContainer}>
@@ -329,41 +508,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 16,
   },
-  overlayContainer: {
-    position: 'absolute',
-    bottom: 20,
-    left: 20,
-    right: 20,
-    borderRadius: 20,
-    padding: 16,
-  },
   glassCard: {
     position: 'absolute',
-    bottom: 20,
     left: 24,
     right: 24,
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
   },
-  glassCardFallback: {
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    borderColor: 'rgba(255, 255, 255, 0.5)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  glassCardOverImage: {
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
   textDark: {
     color: '#111827',
   },
+  textWhite: {
+    color: '#FFFFFF',
+  },
   textLightWhite: {
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: 'rgba(255, 255, 255, 0.75)',
   },
   textLightDark: {
     color: '#6B7280',
@@ -371,14 +531,11 @@ const styles = StyleSheet.create({
   dividerDark: {
     backgroundColor: '#F3F4F6',
   },
-  brandWatermarkDark: {
-    borderTopColor: '#F3F4F6',
-  },
-  textWhite: {
-    color: '#FFFFFF',
-  },
   dividerWhite: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  brandWatermarkDark: {
+    borderTopColor: '#F3F4F6',
   },
   brandWatermarkWhite: {
     borderTopColor: 'rgba(255, 255, 255, 0.2)',
@@ -401,12 +558,10 @@ const styles = StyleSheet.create({
   metricVal: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#111827',
     letterSpacing: -0.3,
   },
   metricLabel: {
     fontSize: 10,
-    color: '#9CA3AF',
     fontWeight: '600',
     textTransform: 'lowercase',
     marginTop: 2,
@@ -414,18 +569,15 @@ const styles = StyleSheet.create({
   divider: {
     width: 1,
     height: 24,
-    backgroundColor: '#F3F4F6',
   },
   brandWatermark: {
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
     paddingTop: 8,
   },
   watermarkText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#111827',
     letterSpacing: 0.5,
   },
   actionsContainer: {
@@ -470,5 +622,71 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 14,
   },
+  customizerCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    padding: 16,
+    marginBottom: 20,
+    gap: 16,
+  },
+  customizerSection: {
+    width: '100%',
+  },
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#9CA3AF',
+    textTransform: 'uppercase',
+    marginBottom: 6,
+    letterSpacing: 0.5,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  customPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F3F4F6',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  customPillActive: {
+    backgroundColor: '#111827',
+    borderColor: '#111827',
+  },
+  pillIconLeft: {
+    marginRight: 4,
+  },
+  customPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#4B5563',
+  },
+  customPillTextActive: {
+    color: '#FFFFFF',
+  },
+  colorPillRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  colorDot: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  colorDotSelected: {
+    borderColor: '#111827',
+    transform: [{ scale: 1.1 }],
+  },
 });
-

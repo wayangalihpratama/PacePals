@@ -7,9 +7,10 @@ interface AnimatedTraceProps {
   route: GPSPoint[];
   width?: number;
   height?: number;
+  color?: string;
 }
 
-export default function AnimatedTrace({ route, width = 200, height = 150 }: AnimatedTraceProps) {
+export default function AnimatedTrace({ route, width = 200, height = 150, color = '#10B981' }: AnimatedTraceProps) {
   // Use React state and requestAnimationFrame for highly compatible animation rendering
   const [progress, setProgress] = useState(0);
 
@@ -42,7 +43,7 @@ export default function AnimatedTrace({ route, width = 200, height = 150 }: Anim
     return <View style={{ width, height }} />;
   }
 
-  // Normalize route points to fit inside [15, width - 15] and [15, height - 15] viewport bounds
+  // Extract coords
   const lats = route.map((p) => p.latitude);
   const lons = route.map((p) => p.longitude);
 
@@ -51,21 +52,34 @@ export default function AnimatedTrace({ route, width = 200, height = 150 }: Anim
   const minLon = Math.min(...lons);
   const maxLon = Math.max(...lons);
 
-  const latRange = maxLat - minLat || 1;
-  const lonRange = maxLon - minLon || 1;
+  // Correct for latitude distortion (degrees longitude are smaller than latitude depending on latitude location)
+  const avgLat = (minLat + maxLat) / 2;
+  const radLat = (avgLat * Math.PI) / 180;
+  const cosLat = Math.cos(radLat);
+
+  const latDelta = maxLat - minLat;
+  const lonDelta = (maxLon - minLon) * cosLat;
+
+  const maxDelta = Math.max(latDelta, lonDelta) || 0.00001;
 
   const padding = 15;
   const graphWidth = width - padding * 2;
   const graphHeight = height - padding * 2;
 
+  // Calculate actual scaling factor based on max dimension delta
+  const scale = Math.min(graphWidth / maxDelta, graphHeight / maxDelta);
+
+  // Center offsets
+  const xOffset = padding + (graphWidth - lonDelta * scale) / 2;
+  const yOffset = padding + (graphHeight - latDelta * scale) / 2;
+
   // Build Skia Path
   const skiaPath = Skia.Path.Make();
 
   route.forEach((point, index) => {
-    // Map longitude to X (left to right)
-    const x = padding + ((point.longitude - minLon) / lonRange) * graphWidth;
-    // Map latitude to Y (bottom to top, so invert Y to fit screen coordinates)
-    const y = padding + (1 - (point.latitude - minLat) / latRange) * graphHeight;
+    // Apply cosLat to longitude to preserve true spatial geometry scale
+    const x = xOffset + ((point.longitude - minLon) * cosLat) * scale;
+    const y = yOffset + (latDelta - (point.latitude - minLat)) * scale;
 
     if (index === 0) {
       skiaPath.moveTo(x, y);
@@ -79,7 +93,7 @@ export default function AnimatedTrace({ route, width = 200, height = 150 }: Anim
       <Canvas style={StyleSheet.absoluteFill}>
         <Path
           path={skiaPath}
-          color="#5CD2A1"
+          color={color}
           strokeWidth={4}
           style="stroke"
           strokeJoin="round"
@@ -99,3 +113,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
+
