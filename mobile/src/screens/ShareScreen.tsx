@@ -27,6 +27,87 @@ const getHexFromHue = (hue: number): string => {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
 };
 
+interface ColorPickerProps {
+  color: string;
+  onChange: (color: string) => void;
+  label: string;
+  placeholder: string;
+  presets?: string[];
+}
+
+const SpectrumColorPicker: React.FC<ColorPickerProps> = ({
+  color,
+  onChange,
+  label,
+  placeholder,
+  presets,
+}) => {
+  return (
+    <View style={styles.customizerSection}>
+      <Text style={styles.sectionLabel}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+        <View style={{ backgroundColor: color || '#111827', borderWidth: 1, borderColor: '#D1D5DB', width: 32, height: 32, borderRadius: 16, marginRight: 10 }} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 34 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {presets && presets.map((c) => {
+              const isSelected = color.toUpperCase() === c;
+              return (
+                <TouchableOpacity
+                  key={c}
+                  onPress={() => onChange(c)}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    backgroundColor: c,
+                    marginRight: 8,
+                    borderWidth: isSelected ? 2 : (c === '#FFFFFF' ? 1 : 0),
+                    borderColor: isSelected ? '#10B981' : '#D1D5DB',
+                  }}
+                />
+              );
+            })}
+            {Array.from({ length: 24 }, (_, i) => i * 15).map((h) => {
+              const hexColor = getHexFromHue(h);
+              const isSelected = color.toUpperCase() === hexColor;
+              return (
+                <TouchableOpacity
+                  key={h}
+                  onPress={() => onChange(hexColor)}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    backgroundColor: hexColor,
+                    marginRight: 8,
+                    borderWidth: isSelected ? 2 : 0,
+                    borderColor: '#111827',
+                  }}
+                />
+              );
+            })}
+          </View>
+        </ScrollView>
+      </View>
+      <TextInput
+        style={[styles.captionInput, { marginTop: 8, fontSize: 12, paddingVertical: 6, marginVertical: 0 }]}
+        placeholder={placeholder}
+        placeholderTextColor="#9CA3AF"
+        value={color}
+        onChangeText={(text) => {
+          if (text.startsWith('#') || text.length === 0) {
+            onChange(text);
+          } else {
+            onChange('#' + text);
+          }
+        }}
+        maxLength={7}
+        autoCapitalize="characters"
+      />
+    </View>
+  );
+};
+
 interface ShareScreenProps {
   activitiesList: Activity[];
 }
@@ -162,6 +243,20 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
     return { borderTopColor: textColor === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : '#E5E7EB' };
   };
 
+  const renderAnimatedTrace = (width: number, height: number) => {
+    if (!selectedActivity) return null;
+    return (
+      <AnimatedTrace
+        route={selectedActivity.route}
+        width={width}
+        height={height}
+        color={routeColor}
+        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
+        isStatic={animationSpeed === 'STATIC'}
+      />
+    );
+  };
+
   return (
     <SafeAreaView style={styles.screenWrapper}>
       {/* Page Header */}
@@ -241,14 +336,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                 <View style={styles.sidebarLayoutContainer}>
                   {showRoute && (
                     <View style={styles.gpsSidebarContainer}>
-                      <AnimatedTrace
-                        route={selectedActivity.route}
-                        width={110}
-                        height={110}
-                        color={routeColor}
-                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
-                        isStatic={animationSpeed === 'STATIC'}
-                      />
+                      {renderAnimatedTrace(110, 110)}
                     </View>
                   )}
                   {showStats && (
@@ -280,14 +368,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                   )}
                   {showRoute && (
                     <View style={styles.gpsLineContainer}>
-                      <AnimatedTrace
-                        route={selectedActivity.route}
-                        width={180}
-                        height={100}
-                        color={routeColor}
-                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
-                        isStatic={animationSpeed === 'STATIC'}
-                      />
+                      {renderAnimatedTrace(180, 100)}
                     </View>
                   )}
                 </View>
@@ -296,14 +377,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
                 <View>
                   {showRoute && (
                     <View style={styles.gpsLineContainer}>
-                      <AnimatedTrace
-                        route={selectedActivity.route}
-                        width={180}
-                        height={100}
-                        color={routeColor}
-                        duration={animationSpeed === 'SLOW' ? 6000 : 2500}
-                        isStatic={animationSpeed === 'STATIC'}
-                      />
+                      {renderAnimatedTrace(180, 100)}
                     </View>
                   )}
                   {showStats && (
@@ -448,70 +522,13 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             </View>
 
             {/* 1e. Text & Number Color */}
-            <View style={styles.customizerSection}>
-              <Text style={styles.sectionLabel}>Text & Number Color Picker:</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                <View style={{ backgroundColor: textColor || '#111827', borderWidth: 1, borderColor: '#D1D5DB', width: 32, height: 32, borderRadius: 16, marginRight: 10 }} />
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 34 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    {/* Basic presets */}
-                    {['#FFFFFF', '#111827'].map((c) => {
-                      const isSelected = textColor.toUpperCase() === c;
-                      return (
-                        <TouchableOpacity
-                          key={c}
-                          onPress={() => setTextColor(c)}
-                          style={{
-                            width: 24,
-                            height: 24,
-                            borderRadius: 12,
-                            backgroundColor: c,
-                            marginRight: 8,
-                            borderWidth: isSelected ? 2 : (c === '#FFFFFF' ? 1 : 0),
-                            borderColor: isSelected ? '#10B981' : '#D1D5DB',
-                          }}
-                        />
-                      );
-                    })}
-                    {/* Spectrum Hues */}
-                    {Array.from({ length: 24 }, (_, i) => i * 15).map((h) => {
-                      const hexColor = getHexFromHue(h);
-                      const isSelected = textColor.toUpperCase() === hexColor;
-                      return (
-                        <TouchableOpacity
-                          key={h}
-                          onPress={() => setTextColor(hexColor)}
-                          style={{
-                            width: 24,
-                            height: 24,
-                            borderRadius: 12,
-                            backgroundColor: hexColor,
-                            marginRight: 8,
-                            borderWidth: isSelected ? 2 : 0,
-                            borderColor: '#111827',
-                          }}
-                        />
-                      );
-                    })}
-                  </View>
-                </ScrollView>
-              </View>
-              <TextInput
-                style={[styles.captionInput, { marginTop: 8, fontSize: 12, paddingVertical: 6, marginVertical: 0 }]}
-                placeholder="Custom Hex Code (e.g. #FF3366)"
-                placeholderTextColor="#9CA3AF"
-                value={textColor}
-                onChangeText={(text) => {
-                  if (text.startsWith('#') || text.length === 0) {
-                    setTextColor(text);
-                  } else {
-                    setTextColor('#' + text);
-                  }
-                }}
-                maxLength={7}
-                autoCapitalize="characters"
-              />
-            </View>
+            <SpectrumColorPicker
+              color={textColor}
+              onChange={setTextColor}
+              label="Text & Number Color Picker:"
+              placeholder="Custom Hex Code (e.g. #FF3366)"
+              presets={['#FFFFFF', '#111827']}
+            />
 
             {/* 2. Glass Themes */}
             <View style={styles.customizerSection}>
@@ -552,70 +569,13 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             </View>
 
             {/* 4. Route Colors */}
-            <View style={styles.customizerSection}>
-              <Text style={styles.sectionLabel}>Route Line Color Picker:</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                <View style={{ backgroundColor: routeColor || '#10B981', borderWidth: 1, borderColor: '#D1D5DB', width: 32, height: 32, borderRadius: 16, marginRight: 10 }} />
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 34 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    {/* Basic presets */}
-                    {['#10B981', '#3B82F6', '#EF4444', '#F59E0B'].map((c) => {
-                      const isSelected = routeColor.toUpperCase() === c;
-                      return (
-                        <TouchableOpacity
-                          key={c}
-                          onPress={() => setRouteColor(c)}
-                          style={{
-                            width: 24,
-                            height: 24,
-                            borderRadius: 12,
-                            backgroundColor: c,
-                            marginRight: 8,
-                            borderWidth: isSelected ? 2 : 0,
-                            borderColor: '#111827',
-                          }}
-                        />
-                      );
-                    })}
-                    {/* Spectrum Hues */}
-                    {Array.from({ length: 24 }, (_, i) => i * 15).map((h) => {
-                      const hexColor = getHexFromHue(h);
-                      const isSelected = routeColor.toUpperCase() === hexColor;
-                      return (
-                        <TouchableOpacity
-                          key={h}
-                          onPress={() => setRouteColor(hexColor)}
-                          style={{
-                            width: 24,
-                            height: 24,
-                            borderRadius: 12,
-                            backgroundColor: hexColor,
-                            marginRight: 8,
-                            borderWidth: isSelected ? 2 : 0,
-                            borderColor: '#111827',
-                          }}
-                        />
-                      );
-                    })}
-                  </View>
-                </ScrollView>
-              </View>
-              <TextInput
-                style={[styles.captionInput, { marginTop: 8, fontSize: 12, paddingVertical: 6, marginVertical: 0 }]}
-                placeholder="Custom Hex Code (e.g. #00FFFF)"
-                placeholderTextColor="#9CA3AF"
-                value={routeColor}
-                onChangeText={(text) => {
-                  if (text.startsWith('#') || text.length === 0) {
-                    setRouteColor(text);
-                  } else {
-                    setRouteColor('#' + text);
-                  }
-                }}
-                maxLength={7}
-                autoCapitalize="characters"
-              />
-            </View>
+            <SpectrumColorPicker
+              color={routeColor}
+              onChange={setRouteColor}
+              label="Route Line Color Picker:"
+              placeholder="Custom Hex Code (e.g. #00FFFF)"
+              presets={['#10B981', '#3B82F6', '#EF4444', '#F59E0B']}
+            />
           </View>
 
         {/* Share Actions */}
