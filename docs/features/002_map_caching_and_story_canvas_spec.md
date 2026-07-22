@@ -53,6 +53,8 @@ To build these features on Expo SDK 54, we will need to install:
 * **Overlay Themes**: Classic (translucent white), Dark (translucent charcoal), Mint (emerald), and Sunset (orange) styles.
 * **Route Color Customization**: Allow users to select emerald, cobalt, coral, or gold colors.
 * **Card Placement**: Support Top, Center, and Bottom overlay positions.
+* **Card Opacity & Transparency**: Support opacity selections (`100%`, `85%`, `50%`, `25%`, and fully `Transparent` - 0% opacity) for the glass card overlay to place text and route vectors directly over the background image.
+* **Text & Number Color Customization**: Support manual overrides for text and statistical label colors (Charcoal, White, Emerald, Cobalt), which automatically coordinates with divider line and border opacity levels.
 * Capture button executing `captureRef` on the canvas wrapper to save to camera roll.
 
 #### Skia Animated Trace Component (`mobile/src/components/AnimatedTrace.tsx`)

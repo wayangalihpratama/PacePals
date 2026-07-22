@@ -7,6 +7,26 @@ import { Activity } from '../types';
 import { AnimatedTrace } from '../components';
 import { formatDistance, formatPace } from '../utils/formatters';
 
+const getHexFromHue = (hue: number): string => {
+  const s = 1;
+  const l = 0.5;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((hue / 60) % 2 - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (0 <= hue && hue < 60) { r = c; g = x; b = 0; }
+  else if (60 <= hue && hue < 120) { r = x; g = c; b = 0; }
+  else if (120 <= hue && hue < 180) { r = 0; g = c; b = x; }
+  else if (180 <= hue && hue < 240) { r = 0; g = x; b = c; }
+  else if (240 <= hue && hue < 300) { r = x; g = 0; b = c; }
+  else if (300 <= hue && hue < 360) { r = c; g = 0; b = x; }
+  const toHex = (val: number) => {
+    const hex = Math.round((val + m) * 255).toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
+  };
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+};
+
 interface ShareScreenProps {
   activitiesList: Activity[];
 }
@@ -27,10 +47,12 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   const [overlayTheme, setOverlayTheme] = useState<'CLASSIC' | 'DARK' | 'MINT' | 'SUNSET'>('CLASSIC');
   const [routeColor, setRouteColor] = useState<string>('#10B981');
 
-  // Customization presets: Layout, Speed, Caption
+  // Customization presets: Layout, Speed, Caption, Opacity, TextColor
   const [metricLayout, setMetricLayout] = useState<'ROW' | 'SIDEBAR' | 'HEADER'>('ROW');
   const [animationSpeed, setAnimationSpeed] = useState<'NORMAL' | 'SLOW' | 'STATIC'>('NORMAL');
   const [captionText, setCaptionText] = useState('');
+  const [cardOpacity, setCardOpacity] = useState<number>(0.85);
+  const [textColor, setTextColor] = useState<string>('#111827');
 
   const viewShotRef = useRef<ViewShot>(null);
 
@@ -77,25 +99,35 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
   // Helper dynamic style generators
   const getGlassCardStyles = () => {
     let themeStyle = {};
-    if (overlayTheme === 'CLASSIC') {
+    if (cardOpacity === 0) {
       themeStyle = {
-        backgroundColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF',
-        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.4)' : '#F3F4F6',
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
+        shadowColor: 'transparent',
+        elevation: 0,
       };
-    } else if (overlayTheme === 'DARK') {
+    } else {
+      let rgb = '255, 255, 255';
+      let borderRgb = '255, 255, 255';
+      if (overlayTheme === 'DARK') {
+        rgb = '17, 24, 39';
+        borderRgb = '255, 255, 255';
+      } else if (overlayTheme === 'MINT') {
+        rgb = '16, 185, 129';
+        borderRgb = '255, 255, 255';
+      } else if (overlayTheme === 'SUNSET') {
+        rgb = '245, 158, 11';
+        borderRgb = '255, 255, 255';
+      }
+
       themeStyle = {
-        backgroundColor: backgroundImageUri ? 'rgba(17, 24, 39, 0.85)' : '#111827',
-        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.1)' : '#1F2937',
-      };
-    } else if (overlayTheme === 'MINT') {
-      themeStyle = {
-        backgroundColor: backgroundImageUri ? 'rgba(16, 185, 129, 0.85)' : '#10B981',
-        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.2)' : '#059669',
-      };
-    } else if (overlayTheme === 'SUNSET') {
-      themeStyle = {
-        backgroundColor: backgroundImageUri ? 'rgba(245, 158, 11, 0.85)' : '#F59E0B',
-        borderColor: backgroundImageUri ? 'rgba(255, 255, 255, 0.2)' : '#D97706',
+        backgroundColor: `rgba(${rgb}, ${cardOpacity})`,
+        borderColor: `rgba(${borderRgb}, ${cardOpacity * 0.3})`,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: cardOpacity * 0.04,
+        shadowRadius: 10,
+        elevation: cardOpacity > 0.3 ? 4 : 0,
       };
     }
 
@@ -105,34 +137,30 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
     } else if (overlayPosition === 'TOP') {
       positionStyle = { top: 20 };
     } else if (overlayPosition === 'CENTER') {
-      positionStyle = { top: 110 }; // Center overlay in a 400px height box
+      positionStyle = { top: 70 }; // Center overlay in a 320px height box
     }
 
     return [styles.glassCard, themeStyle, positionStyle];
   };
 
   const getTextColorStyle = () => {
-    return overlayTheme === 'CLASSIC' ? styles.textDark : styles.textWhite;
+    return { color: textColor };
   };
 
   const getTextMutedColorStyle = () => {
-    return overlayTheme === 'CLASSIC' ? styles.textLightDark : styles.textLightWhite;
+    if (textColor === '#FFFFFF') {
+      return { color: 'rgba(255,255,255,0.7)' };
+    }
+    return { color: '#6B7280' };
   };
 
   const getDividerColorStyle = () => {
-    return overlayTheme === 'CLASSIC' ? styles.dividerDark : styles.dividerWhite;
+    return { backgroundColor: textColor === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : '#E5E7EB' };
   };
 
   const getWatermarkBorderColorStyle = () => {
-    return overlayTheme === 'CLASSIC' ? styles.brandWatermarkDark : styles.brandWatermarkWhite;
+    return { borderTopColor: textColor === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : '#E5E7EB' };
   };
-
-  const routeColors = [
-    { value: '#10B981', name: 'Emerald' },
-    { value: '#3B82F6', name: 'Cobalt' },
-    { value: '#EF4444', name: 'Coral' },
-    { value: '#F59E0B', name: 'Gold' },
-  ];
 
   return (
     <SafeAreaView style={styles.screenWrapper}>
@@ -142,7 +170,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
         <Text style={styles.headerSubtitle}>Story Canvas</Text>
       </View>
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.topPreviewSection}>
         {/* Activity Selector */}
         {activitiesList.length > 0 ? (
           <View style={styles.selectorContainer}>
@@ -311,9 +339,10 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
             </View>
           )}
         </ViewShot>
+      </View>
 
-        {/* Customization Control Panel */}
-        {selectedActivity && (
+      {selectedActivity && (
+        <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.customizerCard}>
             {/* Caption Text Sticker input */}
             <View style={styles.customizerSection}>
@@ -399,6 +428,91 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
               </View>
             </View>
 
+            {/* 1d. Card Opacity */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Card Opacity:</Text>
+              <View style={styles.pillRow}>
+                {([1.0, 0.85, 0.5, 0.25, 0.0] as const).map((op) => (
+                  <TouchableOpacity
+                    key={op}
+                    style={[styles.customPill, cardOpacity === op && styles.customPillActive]}
+                    onPress={() => setCardOpacity(op)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.customPillText, cardOpacity === op && styles.customPillTextActive]}>
+                      {op === 0 ? 'Transparent' : `${op * 100}%`}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* 1e. Text & Number Color */}
+            <View style={styles.customizerSection}>
+              <Text style={styles.sectionLabel}>Text & Number Color Picker:</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                <View style={{ backgroundColor: textColor || '#111827', borderWidth: 1, borderColor: '#D1D5DB', width: 32, height: 32, borderRadius: 16, marginRight: 10 }} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 34 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    {/* Basic presets */}
+                    {['#FFFFFF', '#111827'].map((c) => {
+                      const isSelected = textColor.toUpperCase() === c;
+                      return (
+                        <TouchableOpacity
+                          key={c}
+                          onPress={() => setTextColor(c)}
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: 12,
+                            backgroundColor: c,
+                            marginRight: 8,
+                            borderWidth: isSelected ? 2 : (c === '#FFFFFF' ? 1 : 0),
+                            borderColor: isSelected ? '#10B981' : '#D1D5DB',
+                          }}
+                        />
+                      );
+                    })}
+                    {/* Spectrum Hues */}
+                    {Array.from({ length: 24 }, (_, i) => i * 15).map((h) => {
+                      const hexColor = getHexFromHue(h);
+                      const isSelected = textColor.toUpperCase() === hexColor;
+                      return (
+                        <TouchableOpacity
+                          key={h}
+                          onPress={() => setTextColor(hexColor)}
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: 12,
+                            backgroundColor: hexColor,
+                            marginRight: 8,
+                            borderWidth: isSelected ? 2 : 0,
+                            borderColor: '#111827',
+                          }}
+                        />
+                      );
+                    })}
+                  </View>
+                </ScrollView>
+              </View>
+              <TextInput
+                style={[styles.captionInput, { marginTop: 8, fontSize: 12, paddingVertical: 6, marginVertical: 0 }]}
+                placeholder="Custom Hex Code (e.g. #FF3366)"
+                placeholderTextColor="#9CA3AF"
+                value={textColor}
+                onChangeText={(text) => {
+                  if (text.startsWith('#') || text.length === 0) {
+                    setTextColor(text);
+                  } else {
+                    setTextColor('#' + text);
+                  }
+                }}
+                maxLength={7}
+                autoCapitalize="characters"
+              />
+            </View>
+
             {/* 2. Glass Themes */}
             <View style={styles.customizerSection}>
               <Text style={styles.sectionLabel}>Overlay Style:</Text>
@@ -439,28 +553,70 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
 
             {/* 4. Route Colors */}
             <View style={styles.customizerSection}>
-              <Text style={styles.sectionLabel}>Route Line Color:</Text>
-              <View style={styles.colorPillRow}>
-                {routeColors.map((colorObj) => {
-                  const isSelected = routeColor === colorObj.value;
-                  return (
-                    <TouchableOpacity
-                      key={colorObj.value}
-                      style={[
-                        styles.colorDot,
-                        { backgroundColor: colorObj.value },
-                        isSelected && styles.colorDotSelected
-                      ]}
-                      onPress={() => setRouteColor(colorObj.value)}
-                      activeOpacity={0.7}
-                      accessibilityLabel={`Select route color ${colorObj.name}`}
-                    />
-                  );
-                })}
+              <Text style={styles.sectionLabel}>Route Line Color Picker:</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                <View style={{ backgroundColor: routeColor || '#10B981', borderWidth: 1, borderColor: '#D1D5DB', width: 32, height: 32, borderRadius: 16, marginRight: 10 }} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 34 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    {/* Basic presets */}
+                    {['#10B981', '#3B82F6', '#EF4444', '#F59E0B'].map((c) => {
+                      const isSelected = routeColor.toUpperCase() === c;
+                      return (
+                        <TouchableOpacity
+                          key={c}
+                          onPress={() => setRouteColor(c)}
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: 12,
+                            backgroundColor: c,
+                            marginRight: 8,
+                            borderWidth: isSelected ? 2 : 0,
+                            borderColor: '#111827',
+                          }}
+                        />
+                      );
+                    })}
+                    {/* Spectrum Hues */}
+                    {Array.from({ length: 24 }, (_, i) => i * 15).map((h) => {
+                      const hexColor = getHexFromHue(h);
+                      const isSelected = routeColor.toUpperCase() === hexColor;
+                      return (
+                        <TouchableOpacity
+                          key={h}
+                          onPress={() => setRouteColor(hexColor)}
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: 12,
+                            backgroundColor: hexColor,
+                            marginRight: 8,
+                            borderWidth: isSelected ? 2 : 0,
+                            borderColor: '#111827',
+                          }}
+                        />
+                      );
+                    })}
+                  </View>
+                </ScrollView>
               </View>
+              <TextInput
+                style={[styles.captionInput, { marginTop: 8, fontSize: 12, paddingVertical: 6, marginVertical: 0 }]}
+                placeholder="Custom Hex Code (e.g. #00FFFF)"
+                placeholderTextColor="#9CA3AF"
+                value={routeColor}
+                onChangeText={(text) => {
+                  if (text.startsWith('#') || text.length === 0) {
+                    setRouteColor(text);
+                  } else {
+                    setRouteColor('#' + text);
+                  }
+                }}
+                maxLength={7}
+                autoCapitalize="characters"
+              />
             </View>
           </View>
-        )}
 
         {/* Share Actions */}
         <View style={styles.actionsContainer}>
@@ -475,6 +631,7 @@ export default function ShareScreen({ activitiesList }: ShareScreenProps) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -587,14 +744,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '600',
   },
+  topPreviewSection: {
+    paddingHorizontal: 20,
+    paddingBottom: 4,
+  },
   previewCanvas: {
-    height: 400,
+    height: 320,
     borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
     borderColor: '#F3F4F6',
-    marginBottom: 20,
+    marginBottom: 12,
     backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
